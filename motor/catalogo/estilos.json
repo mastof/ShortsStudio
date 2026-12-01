@@ -1,0 +1,47 @@
+{
+ "descricao": "Looks do motor: \"tecnica\" é o renderizador (papel, 3d, hibrido, recorte, blocos, palito, cartao); um look pode só trocar o tema (paleta, luz, traço, lente).",
+ "itens": [
+  {
+   "id": "papel",
+   "nome": "Papercraft",
+   "tecnica": "papel",
+   "resumo": "Livro pop-up: cenário de cartolina que levanta na dobradiça e bonecos recortados em papel."
+  },
+  {
+   "id": "hibrido",
+   "nome": "Mundo 3D com personagens 2D",
+   "tecnica": "hibrido",
+   "resumo": "Mundo 3D com contorno de nanquim e bonecos 2D desenhados que viram para a câmera."
+  },
+  {
+   "id": "3d",
+   "nome": "3D",
+   "tecnica": "3d",
+   "resumo": "Bonecos 3D de desenho animado (olhos com íris, cabelo esculpido) num mundo com grama, céu e luz de cinema."
+  },
+  {
+   "id": "blocos",
+   "nome": "Blocos (tipo Roblox)",
+   "tecnica": "blocos",
+   "resumo": "Bonecos e mundo de blocos de plástico, como nos jogos de construção online. Personagens e rostos originais."
+  },
+  {
+   "id": "palito",
+   "nome": "Palito 3D",
+   "tecnica": "palito",
+   "resumo": "Bonecos palito 3D (chibi, preto lustroso) com rig e animação fluida, no mundo 3D rico. Personagens identificados por adereços coloridos."
+  },
+  {
+   "id": "cartao",
+   "nome": "Cartão 2.5D",
+   "tecnica": "cartao",
+   "resumo": "Bonecos 2D desenhados (corpo de feijão, cabeça redonda, contorno de nanquim) vivendo num mundo 3D: recebem a luz, fazem sombra e entram no desfoque da lente. Também tem hospital."
+  },
+  {
+   "id": "recorte",
+   "nome": "Recorte (tipo South Park)",
+   "tecnica": "recorte",
+   "resumo": "Animação de recorte de cartolina, plana e \"travada\": cabeças grandes, olhos colados e boca que abre com a fala. Personagens originais."
+  }
+ ]
+}

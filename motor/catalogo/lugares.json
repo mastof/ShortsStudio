@@ -1,0 +1,77 @@
+{
+ "descricao": "Lugares (mundos) do motor.",
+ "itens": [
+  {
+   "id": "cidade",
+   "nome": "Cidade",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "floresta",
+   "nome": "Floresta",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "campo",
+   "nome": "Campo",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "praia",
+   "nome": "Praia",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "montanha",
+   "nome": "Montanha",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "espaco",
+   "nome": "Espaço",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "mar",
+   "nome": "Mar",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "castelo",
+   "nome": "Castelo",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "deserto",
+   "nome": "Deserto",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "escola",
+   "nome": "Escola",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "hospital",
+   "nome": "Hospital",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "estacao",
+   "nome": "Estação espacial",
+   "dica": "",
+   "pronto": "*"
+  }
+ ]
+}

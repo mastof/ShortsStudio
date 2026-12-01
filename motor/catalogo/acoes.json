@@ -1,0 +1,83 @@
+{
+ "descricao": "Ações dos personagens (atuação do corpo).",
+ "itens": [
+  {
+   "id": "parado",
+   "nome": "Parado",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "anda",
+   "nome": "Anda",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "corre",
+   "nome": "Corre",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "pula",
+   "nome": "Pula",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "acena",
+   "nome": "Acena",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "comemora",
+   "nome": "Comemora",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "pensa",
+   "nome": "Pensa",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "surpreso",
+   "nome": "Surpreso",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "triste",
+   "nome": "Triste",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "aponta",
+   "nome": "Aponta",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "conjura",
+   "nome": "Conjura (magia)",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "ri",
+   "nome": "Ri",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "cochila",
+   "nome": "Cochila",
+   "dica": "",
+   "pronto": "*"
+  }
+ ]
+}

@@ -13,20 +13,29 @@ const PASTA = path.join(RAIZ, 'motor');
 const BUILD = path.join(PASTA, 'build');
 const CLI = path.join(PASTA, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
 
-export const ESTILOS_MOTOR = [
-  { id: 'papel', nome: 'Papercraft', resumo: 'Livro pop-up: cenário de cartolina que levanta na dobradiça e bonecos recortados em papel.' },
-  { id: 'hibrido', nome: 'Mundo 3D com personagens 2D', resumo: 'Mundo 3D com contorno de nanquim e bonecos 2D desenhados que viram para a câmera.' },
-  { id: '3d', nome: '3D', resumo: 'Bonecos 3D de desenho animado (olhos com íris, cabelo esculpido) num mundo com grama, céu e luz de cinema.' },
-  { id: 'blocos', nome: 'Blocos (tipo Roblox)', resumo: 'Bonecos e mundo de blocos de plástico, como nos jogos de construção online. Personagens e rostos originais.' },
-  { id: 'palito', nome: 'Palito 3D', resumo: 'Bonecos palito 3D (chibi, preto lustroso) com rig e animação fluida, no mundo 3D rico. Personagens identificados por adereços coloridos.' },
-  { id: 'cartao', nome: 'Cartão 2.5D', resumo: 'Bonecos 2D desenhados (corpo de feijão, cabeça redonda, contorno de nanquim) vivendo num mundo 3D: recebem a luz, fazem sombra e entram no desfoque da lente. Também tem hospital.' },
-  { id: 'recorte', nome: 'Recorte (tipo South Park)', resumo: 'Animação de recorte de cartolina, plana e "travada": cabeças grandes, olhos colados e boca que abre com a fala. Personagens originais.' },
-];
-
-const TIPOS = ['gancho', 'fala', 'dialogo', 'lugar', 'objeto', 'numero', 'lista', 'comparacao', 'linhaDoTempo', 'acao', 'virada', 'final'];
-const LUGARES = ['cidade', 'floresta', 'campo', 'praia', 'montanha', 'espaco', 'mar', 'castelo', 'deserto', 'escola', 'hospital', 'estacao'];
-const ACOES = ['parado', 'anda', 'corre', 'pula', 'acena', 'comemora', 'pensa', 'surpreso', 'triste', 'aponta', 'conjura', 'ri', 'cochila'];
-const OBJETOS = ['estrela', 'coracao', 'lampada', 'moeda', 'livro', 'presente', 'relogio', 'trofeu', 'foguete', 'chave', 'bola', 'planeta', 'bandeira', 'casa', 'arvore', 'carro', 'barco', 'computador', 'telefone', 'comida'];
+// Catálogo do motor em dados (motor/catalogo/*.json): cada item diz em que técnicas já está desenhado ("pronto":
+// "*" ou lista) e qual item "parecido" usar onde ainda não está. Assim o catálogo cresce em ondas sem quebrar vídeo.
+const PASTA_CATALOGO = path.join(PASTA, 'catalogo');
+function lerCatalogo(nome) {
+  try { return JSON.parse(fs.readFileSync(path.join(PASTA_CATALOGO, nome + '.json'), 'utf8')).itens || []; }
+  catch (e) { console.error(`Catálogo do motor ${nome}.json não abriu: ${e.message}`); return []; }
+}
+const CAT = { tiposCena: lerCatalogo('tiposCena'), lugares: lerCatalogo('lugares'), acoes: lerCatalogo('acoes'), objetos: lerCatalogo('objetos'), estilos: lerCatalogo('estilos') };
+export const ESTILOS_MOTOR = CAT.estilos.map(({ id, nome, resumo, tecnica }) => ({ id, nome, resumo, tecnica: tecnica || id }));
+const ids = (l) => l.map((x) => x.id);
+const TIPOS = ids(CAT.tiposCena), LUGARES = ids(CAT.lugares), ACOES = ids(CAT.acoes), OBJETOS = ids(CAT.objetos);
+/** Item do catálogo para a técnica: se ainda não estiver desenhado nela, segue a corrente de "parecido". */
+function paraTecnica(lista, id, tecnica) {
+  for (let i = 0, atual = id; atual && i < 6; i++) {
+    const it = lista.find((x) => x.id === atual);
+    if (!it) return undefined;
+    if (it.pronto === '*' || (Array.isArray(it.pronto) && it.pronto.includes(tecnica))) return atual;
+    atual = it.parecido;
+  }
+  return undefined;
+}
+/** "id (dica)" para o pedido ao modelo; sem dica, só o id. */
+const comDica = (l) => l.map((x) => (x.dica ? `${x.id} (${x.dica})` : x.id)).join(', ');
 const CHAPEUS = ['bruxa', 'boina', 'bone', 'coroa', 'capuz'];
 const ROUPAS = ['camiseta', 'listrada', 'manto', 'vestido', 'jaleco', 'terno'];
 const CABELOS = ['curto', 'longo', 'cacheado', 'coque', 'careca', 'espetado'];
@@ -39,9 +48,10 @@ function pedidoPlano(frases, tema) {
     mensagem: [
       'Monte o plano de cenas de um Short animado. Uma cena por frase da narração, na mesma ordem. Escolha SÓ do catálogo.',
       tema ? `Tema: ${tema}` : '',
-      `Tipos de cena: ${TIPOS.join(', ')}. gancho = a 1ª frase (com "texto" curto que prende). final = a última (com "texto" = a chamada para comentar). fala = um personagem falando. dialogo = dois conversando. lugar = mostra onde a história se passa. objeto = destaca uma coisa. numero = um número importante ("numero" + "texto" curto). lista = até 3 itens curtos. comparacao = A contra B (a/b com "rotulo" e "objeto"). linhaDoTempo = até 4 anos em "anos". acao = alguém fazendo algo (corre, pula…). virada = a revelação/surpresa (texto curto de impacto).`,
-      `Lugares: ${LUGARES.join(', ')}. Hora (a luz): manha, dia, tarde (dourada), anoitecer (janelas acendendo), noite (lua e postes). Estação: primavera (flores, cerejeiras), verao, outono (folhas laranja e vermelhas), inverno (neve). Escolha a estação e a hora que combinam com a história e mantenha as mesmas em cenas seguidas, a não ser que a história mude de lugar ou de tempo.`,
-      `Ações: ${ACOES.join(', ')}. Objetos: ${OBJETOS.join(', ')}.`,
+      `Tipos de cena: ${comDica(CAT.tiposCena)}.`,
+      `Lugares: ${comDica(CAT.lugares)}. Hora (a luz): manha, dia, tarde (dourada), anoitecer (janelas acendendo), noite (lua e postes). Estação: primavera (flores, cerejeiras), verao, outono (folhas laranja e vermelhas), inverno (neve). Escolha a estação e a hora que combinam com a história e mantenha as mesmas em cenas seguidas, a não ser que a história mude de lugar ou de tempo.`,
+      `Ações: ${comDica(CAT.acoes)}.`,
+      `Objetos: ${comDica(CAT.objetos)}.`,
       `Personagens (no máximo 3, use "id" curto): pele (hex), cabelo {estilo: ${CABELOS.join('|')}, cor hex}, chapeu (${CHAPEUS.join('|')} ou null), corChapeu, tipoRoupa (${ROUPAS.join('|')}), roupa (cor hex), cor2 (2ª cor, para listrada), calca, bigode, barba, oculos (true/false), adereco (${ADERECOS.join('|')} ou null), andar (${ANDARES.join('|')}), altura (0.8 criança .. 1.1 alto). Vista-os de acordo com a história (época, profissão).`,
       'Textos na tela são curtos (até 5 palavras), em português, e só quando ajudam: não repita a narração (a legenda já mostra).',
       'Formato: {"personagens":[{"id":"a","nome":"...", ...}],"cenas":[{"n":1,"tipo":"gancho","lugar":"floresta","hora":"dia","estacao":"verao","quem":["a"],"fala":"a","acao":"surpreso","objeto":"estrela","texto":"...","numero":"","itens":[],"a":{"rotulo":"","objeto":""},"b":{"rotulo":"","objeto":""},"anos":[]}]}',
@@ -55,7 +65,8 @@ const cor = (v, padrao) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : padrao
 const curto = (v, n = 40) => String(v || '').trim().slice(0, n);
 
 /** Plano à prova de modelo: tudo que vier fora do catálogo vira um valor válido. */
-function limparPlano(bruto, frases) {
+function limparPlano(bruto, frases, tecnica = 'hibrido') {
+  const doCat = (lista, v, padrao) => paraTecnica(lista, v, tecnica) ?? padrao;
   const pers = (Array.isArray(bruto?.personagens) ? bruto.personagens : []).slice(0, 3).map((p, i) => ({
     id: curto(p.id || 'p' + i, 12) || 'p' + i, nome: curto(p.nome, 30),
     pele: cor(p.pele, ['#f1c7a3', '#d9a074', '#8a5a3c'][i % 3]),
@@ -72,18 +83,18 @@ function limparPlano(bruto, frases) {
   const cenas = frases.map((f, i) => {
     const c = lista.find((x) => Number(x.n) === i + 1) || lista[i] || {};
     const quem = (Array.isArray(c.quem) ? c.quem : []).filter((x) => ids.has(x)).slice(0, 2);
-    const lugar = umDe(c.lugar, LUGARES, lugarAnt); lugarAnt = lugar;
+    const lugar = doCat(CAT.lugares, c.lugar, lugarAnt); lugarAnt = lugar;
     horaAnt = umDe(c.hora, ['manha', 'dia', 'tarde', 'anoitecer', 'noite'], horaAnt); estAnt = umDe(c.estacao, ['primavera', 'verao', 'outono', 'inverno'], estAnt);
-    let tipo = umDe(c.tipo, TIPOS, i === 0 ? 'gancho' : i === frases.length - 1 ? 'final' : 'fala');
+    let tipo = doCat(CAT.tiposCena, c.tipo, i === 0 ? 'gancho' : i === frases.length - 1 ? 'final' : 'fala');
     if (tipo === 'dialogo' && quem.length < 2) tipo = 'fala';
     return {
       tipo, lugar, hora: umDe(c.hora, ['manha', 'dia', 'tarde', 'anoitecer', 'noite'], horaAnt), estacao: umDe(c.estacao, ['primavera', 'verao', 'outono', 'inverno'], estAnt),
       quem: quem.length ? quem : [pers[0].id], fala: ids.has(c.fala) ? c.fala : (quem[0] || pers[0].id),
-      acao: umDe(c.acao, ACOES, undefined), objeto: umDe(c.objeto, OBJETOS, undefined),
+      acao: doCat(CAT.acoes, c.acao, undefined), objeto: doCat(CAT.objetos, c.objeto, undefined),
       texto: curto(c.texto, 42) || undefined, numero: curto(c.numero, 12) || undefined,
       itens: Array.isArray(c.itens) ? c.itens.slice(0, 3).map((x) => curto(x, 22)).filter(Boolean) : undefined,
-      a: c.a ? { rotulo: curto(c.a.rotulo, 18), objeto: umDe(c.a.objeto, OBJETOS, undefined), personagem: ids.has(c.a.personagem) ? c.a.personagem : undefined } : undefined,
-      b: c.b ? { rotulo: curto(c.b.rotulo, 18), objeto: umDe(c.b.objeto, OBJETOS, undefined), personagem: ids.has(c.b.personagem) ? c.b.personagem : undefined } : undefined,
+      a: c.a ? { rotulo: curto(c.a.rotulo, 18), objeto: doCat(CAT.objetos, c.a.objeto, undefined), personagem: ids.has(c.a.personagem) ? c.a.personagem : undefined } : undefined,
+      b: c.b ? { rotulo: curto(c.b.rotulo, 18), objeto: doCat(CAT.objetos, c.b.objeto, undefined), personagem: ids.has(c.b.personagem) ? c.b.personagem : undefined } : undefined,
       anos: Array.isArray(c.anos) ? c.anos.slice(0, 4).map((x) => curto(x, 10)).filter(Boolean) : undefined,
     };
   });
@@ -91,7 +102,7 @@ function limparPlano(bruto, frases) {
 }
 
 /** Sem modelo (ou se ele falhar): plano por regras simples, para o motor nunca ficar sem saída. */
-function planoPorRegras(frases, tema) {
+function planoPorRegras(frases, tema, tecnica) {
   const txt = (s) => s.toLowerCase();
   const lugarDe = (s) => (/cidade|rua|prédio|paris|loja/.test(s) ? 'cidade' : /floresta|mata|bosque/.test(s) ? 'floresta' : /praia|areia/.test(s) ? 'praia' : /mar|oceano|navio|barco/.test(s) ? 'mar' : /montanha|neve/.test(s) ? 'montanha' : /estação espacial|astronauta|nave/.test(s) ? 'estacao' : /espaço|planeta|lua|estrela|foguete/.test(s) ? 'espaco' : /castelo|rei|rainha|princesa/.test(s) ? 'castelo' : /deserto|areia/.test(s) ? 'deserto' : /escola|aula|professor/.test(s) ? 'escola' : /hospital|médic|enfermei|paciente|cirurgi/.test(s) ? 'hospital' : null);
   let lugar = lugarDe(txt(tema || '')) || 'campo';
@@ -101,7 +112,7 @@ function planoPorRegras(frases, tema) {
     const tipo = i === 0 ? 'gancho' : i === frases.length - 1 ? 'final' : num ? 'numero' : /mas |porém|só que|de repente|até que/.test(s) ? 'virada' : i % 3 === 1 ? 'lugar' : i % 3 === 2 ? 'acao' : 'fala';
     return { n: i + 1, tipo, lugar, numero: num?.[1], acao: tipo === 'acao' ? 'anda' : undefined, texto: tipo === 'gancho' ? f.texto.split(/\s+/).slice(0, 5).join(' ') : undefined };
   }) };
-  return limparPlano(bruto, frases);
+  return limparPlano(bruto, frases, tecnica);
 }
 
 /** Primeiro objeto JSON completo do texto (o modelo às vezes escreve algo antes ou depois). */
@@ -121,17 +132,17 @@ function primeiroJson(texto) {
   return null;
 }
 
-async function planejar({ frases, tema, provedor, modelo, log }) {
-  if (!provedor) { log('Sem modelo de texto escolhido: plano por regras.'); return planoPorRegras(frases, tema); }
+async function planejar({ frases, tema, provedor, modelo, log, tecnica }) {
+  if (!provedor) { log('Sem modelo de texto escolhido: plano por regras.'); return planoPorRegras(frases, tema, tecnica); }
   try {
     const P = await provedores();
     const r = await P.llm({ provedor, modelo, ...pedidoPlano(frases, tema), cfg: await cfgDe(provedor) });
     const obj = primeiroJson(r.texto || '');
     if (!obj) throw new Error('o modelo não devolveu JSON');
-    return limparPlano(obj, frases);
+    return limparPlano(obj, frases, tecnica);
   } catch (e) {
     log('⚠ O modelo não montou o plano (' + e.message + '). Usando o plano por regras.');
-    return planoPorRegras(frases, tema);
+    return planoPorRegras(frases, tema, tecnica);
   }
 }
 
@@ -139,8 +150,12 @@ async function planejar({ frases, tema, provedor, modelo, log }) {
 async function precisaEmpacotar() {
   try {
     const st = await fsp.stat(path.join(BUILD, 'index.html'));
-    const fontes = await fsp.readdir(path.join(PASTA, 'src'));
-    for (const f of fontes) if ((await fsp.stat(path.join(PASTA, 'src', f))).mtimeMs > st.mtimeMs) return true;
+    // src/ inteiro (com subpastas) e o catálogo: qualquer arquivo mais novo que o pacote pede para empacotar de novo
+    for (const base of ['src', 'catalogo']) {
+      for (const f of await fsp.readdir(path.join(PASTA, base), { recursive: true })) {
+        if ((await fsp.stat(path.join(PASTA, base, f))).mtimeMs > st.mtimeMs) return true;
+      }
+    }
     return false;
   } catch { return true; }
 }
@@ -161,19 +176,21 @@ export function gerarMotor({ projeto: id, estilo = 'hibrido', provedor, modelo }
   return criarTarefa('Motor rápido', async ({ log, progresso }) => {
     if (!fs.existsSync(CLI)) throw new Error('O motor não está instalado. Abra a pasta motor/ e rode: npm install');
     estilo = umDe(estilo, ESTILOS_MOTOR.map((e) => e.id), 'hibrido');
+    const look = CAT.estilos.find((e) => e.id === estilo) || {};
+    const tecnica = look.tecnica || estilo;
     const p = await projetos.ler(id);
     const frases = p.narracao?.frases;
     if (!frases?.length) throw new Error('Gere a narração antes: as cenas seguem o tempo da voz.');
     const nar = p.midia.find((m) => m.id === p.narracao.midia);
     progresso(0.03, 'Montando o plano das cenas');
     log(`Plano das cenas (${frases.length} frases) com ${provedor || 'regras'}…`);
-    const plano = await planejar({ frases, tema: p.roteiro?.tema || p.nome, provedor, modelo, log });
+    const plano = await planejar({ frases, tema: p.roteiro?.tema || p.nome, provedor, modelo, log, tecnica });
     const dur = nar.duracao;
     const cenas = plano.cenas.map((c, i) => ({ ...c, ini: i === 0 ? 0 : frases[i].inicio, fim: i + 1 < frases.length ? frases[i + 1].inicio : dur }));
     for (const [i, c] of cenas.entries()) log(`  ${i + 1}. ${c.tipo} · ${c.lugar} · ${c.estacao} · ${c.hora}${c.texto ? ' · "' + c.texto + '"' : ''}`);
     const pasta = path.join(projetos.pastaDo(id), 'motor', `${estilo}-${novoId(4)}`);
     await fsp.mkdir(pasta, { recursive: true });
-    const props = { estilo, largura: p.largura || 1080, altura: p.altura || 1920, fps: p.fps || 30, duracao: dur, audio: null, palavras: p.narracao.palavras || [], personagens: plano.personagens, cenas };
+    const props = { estilo: tecnica, look: estilo, tema: look.tema || null, largura: p.largura || 1080, altura: p.altura || 1920, fps: p.fps || 30, duracao: dur, audio: null, palavras: p.narracao.palavras || [], personagens: plano.personagens, cenas };
     const arqPlano = path.join(pasta, 'plano.json');
     await fsp.writeFile(arqPlano, JSON.stringify(props, null, 1));
     if (await precisaEmpacotar()) { progresso(0.08, 'Preparando o motor (só na primeira vez)'); log('Preparando o motor (empacotando, ~30 s, só quando o motor muda)…'); await remotion(['bundle', 'src/index.ts', '--out-dir', 'build'], null); }

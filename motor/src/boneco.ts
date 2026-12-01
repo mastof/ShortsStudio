@@ -4,7 +4,8 @@
 // Tela de desenho: 600 x 1000, sola dos pés em y = 975.
 export type Vista = "frente" | "tres4" | "lado" | "costas";
 export type Expressao = "feliz" | "neutro" | "triste" | "surpreso" | "bravo" | "pensando" | "dormindo" | "rindo";
-export type AcaoBoneco = "parado" | "fala" | "anda" | "corre" | "acena" | "pula" | "comemora" | "pensa" | "surpreso" | "triste" | "aponta" | "conjura" | "ri" | "cochila";
+/** Ações conhecidas pelo boneco 2D: as do catálogo (motor/catalogo/acoes.json) mais "fala". */
+export type AcaoBoneco = string;
 export type JeitoAndar = "normal" | "confiante" | "sorrateiro" | "cansado" | "saltitante";
 
 export type Pecas = {

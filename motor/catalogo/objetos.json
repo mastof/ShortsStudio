@@ -1,0 +1,125 @@
+{
+ "descricao": "Objetos em destaque.",
+ "itens": [
+  {
+   "id": "estrela",
+   "nome": "estrela",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "coracao",
+   "nome": "coracao",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "lampada",
+   "nome": "lampada",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "moeda",
+   "nome": "moeda",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "livro",
+   "nome": "livro",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "presente",
+   "nome": "presente",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "relogio",
+   "nome": "relogio",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "trofeu",
+   "nome": "trofeu",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "foguete",
+   "nome": "foguete",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "chave",
+   "nome": "chave",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "bola",
+   "nome": "bola",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "planeta",
+   "nome": "planeta",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "bandeira",
+   "nome": "bandeira",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "casa",
+   "nome": "casa",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "arvore",
+   "nome": "arvore",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "carro",
+   "nome": "carro",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "barco",
+   "nome": "barco",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "computador",
+   "nome": "computador",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "telefone",
+   "nome": "telefone",
+   "dica": "",
+   "pronto": "*"
+  },
+  {
+   "id": "comida",
+   "nome": "comida",
+   "dica": "",
+   "pronto": "*"
+  }
+ ]
+}

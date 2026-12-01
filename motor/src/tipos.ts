@@ -1,10 +1,11 @@
 // O plano que o ShortsStudio entrega ao motor (motor/README.md descreve cada campo).
 // A IA só escreve "o que" acontece em cada frase; "como" desenhar fica nos componentes de cada estilo.
 export type Estilo = "papel" | "3d" | "hibrido" | "recorte" | "blocos" | "palito" | "cartao";
-export type Lugar = "cidade" | "floresta" | "campo" | "praia" | "montanha" | "espaco" | "mar" | "castelo" | "deserto" | "escola" | "hospital" | "estacao";
-export type TipoCena = "gancho" | "fala" | "dialogo" | "lugar" | "objeto" | "numero" | "lista" | "comparacao" | "linhaDoTempo" | "acao" | "virada" | "final";
-export type Acao = "parado" | "anda" | "corre" | "pula" | "acena" | "comemora" | "pensa" | "surpreso" | "triste" | "aponta" | "conjura" | "ri" | "cochila";
-export type Objeto = "estrela" | "coracao" | "lampada" | "moeda" | "livro" | "presente" | "relogio" | "trofeu" | "foguete" | "chave" | "bola" | "planeta" | "bandeira" | "casa" | "arvore" | "carro" | "barco" | "computador" | "telefone" | "comida";
+/** Lugares, tipos de cena, ações e objetos vêm de motor/catalogo/*.json (o servidor só deixa passar o que a técnica já desenha). */
+export type Lugar = string;
+export type TipoCena = string;
+export type Acao = string;
+export type Objeto = string;
 
 export type Personagem = {
   id: string;

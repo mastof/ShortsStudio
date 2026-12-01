@@ -1,0 +1,77 @@
+{
+ "descricao": "Tipos de cena: enquadramento, câmera e letreiros de cada frase (motor/src/cenas.tsx).",
+ "itens": [
+  {
+   "id": "gancho",
+   "nome": "Gancho",
+   "dica": "a 1ª frase, com \"texto\" curto que prende",
+   "pronto": "*"
+  },
+  {
+   "id": "fala",
+   "nome": "Fala",
+   "dica": "um personagem falando",
+   "pronto": "*"
+  },
+  {
+   "id": "dialogo",
+   "nome": "Diálogo",
+   "dica": "dois personagens conversando",
+   "pronto": "*"
+  },
+  {
+   "id": "lugar",
+   "nome": "Lugar",
+   "dica": "mostra onde a história se passa",
+   "pronto": "*"
+  },
+  {
+   "id": "objeto",
+   "nome": "Objeto",
+   "dica": "destaca uma coisa",
+   "pronto": "*"
+  },
+  {
+   "id": "numero",
+   "nome": "Número",
+   "dica": "um número importante (\"numero\" + \"texto\" curto)",
+   "pronto": "*"
+  },
+  {
+   "id": "lista",
+   "nome": "Lista",
+   "dica": "até 3 itens curtos",
+   "pronto": "*"
+  },
+  {
+   "id": "comparacao",
+   "nome": "Comparação",
+   "dica": "A contra B (a/b com \"rotulo\" e \"objeto\")",
+   "pronto": "*"
+  },
+  {
+   "id": "linhaDoTempo",
+   "nome": "Linha do tempo",
+   "dica": "até 4 anos em \"anos\"",
+   "pronto": "*"
+  },
+  {
+   "id": "acao",
+   "nome": "Ação",
+   "dica": "alguém fazendo algo (corre, pula…)",
+   "pronto": "*"
+  },
+  {
+   "id": "virada",
+   "nome": "Virada",
+   "dica": "a revelação/surpresa (texto curto de impacto)",
+   "pronto": "*"
+  },
+  {
+   "id": "final",
+   "nome": "Final",
+   "dica": "a última frase, com \"texto\" = a chamada para comentar",
+   "pronto": "*"
+  }
+ ]
+}

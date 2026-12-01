@@ -13,6 +13,8 @@ import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import type { Lugar } from "./tipos";
 import { aleatorio } from "./tempo";
+import { MundoReceita, temReceita } from "./lugaresMontador";
+import { receitaInterna } from "./lugaresCatalogo";
 
 export type V3 = [number, number, number];
 export type Cam3 = { pos: V3; alvo: V3; fov: number; roll?: number };
@@ -433,7 +435,7 @@ const CameraR3F: React.FC<{ cam: Cam3 }> = ({ cam }) => {
   return null;
 };
 
-export const ehInterior = (l: Lugar) => !!SALAS[l];
+export const ehInterior = (l: Lugar) => !!SALAS[l] || receitaInterna(l);
 
 /** Mundo low-poly numa tela (camada "fundo" ou "frente"). bancada: x de uma bancada na frente dos bonecos. */
 export const MundoLowPoly: React.FC<{ lugar: Lugar; hora: Hora; est: Estacao; cam: Cam3; t: number; W: number; H: number; camada: "fundo" | "frente"; zCorte: number; bancada?: V3 | null; desfoque?: number }> = ({ lugar, hora, est, cam, t, W, H, camada, zCorte, bancada, desfoque = 0 }) => {
@@ -447,7 +449,7 @@ export const MundoLowPoly: React.FC<{ lugar: Lugar; hora: Hora; est: Estacao; ca
         <Luzes hora={hora} lugar={lugar} noite={noite} />
         {!sala && !fundo ? null : null}
         <CamadaCtx.Provider value={{ camada, zCorte, frente: false }}>
-          {sala ? <SalaInterna lugar={lugar} sala={sala} noite={noite} t={t} /> : <Exterior lugar={lugar} est={est} noite={noite} t={t} />}
+          {temReceita(lugar) ? (fundo ? <MundoReceita lugar={lugar} modo="recorte" tecnica="recorte" hora={hora} est={est} t={t} luzes={false} /> : null) : sala ? <SalaInterna lugar={lugar} sala={sala} noite={noite} t={t} /> : <Exterior lugar={lugar} est={est} noite={noite} t={t} />}
           {bancada && <Bancada p={bancada} cor={lugar === "hospital" ? "#c8d2d6" : lugar === "estacao" ? "#5a6478" : "#6e5644"} />}
         </CamadaCtx.Provider>
       </ThreeCanvas>

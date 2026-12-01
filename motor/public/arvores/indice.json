@@ -1,0 +1,535 @@
+{
+ "fonte": "@casmo/tree.js 0.9.0 (MIT) — Baked Trees",
+ "estacoes": {
+  "primavera": 0.14,
+  "verao": 0.4,
+  "outono": 0.68,
+  "inverno": 0.9
+ },
+ "especies": {
+  "carvalho": {
+   "pacote": "oak"
+  },
+  "betula": {
+   "pacote": "birch"
+  },
+  "bordo": {
+   "pacote": "maple"
+  },
+  "cerejeira": {
+   "pacote": "cherry"
+  },
+  "pinheiro": {
+   "pacote": "pine"
+  },
+  "mogno": {
+   "pacote": "mahogany"
+  }
+ },
+ "arquivos": [
+  {
+   "arquivo": "carvalho-lowpoly-primavera.glb",
+   "especie": "carvalho",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 233664
+  },
+  {
+   "arquivo": "carvalho-lowpoly-verao.glb",
+   "especie": "carvalho",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 261208
+  },
+  {
+   "arquivo": "carvalho-lowpoly-outono.glb",
+   "especie": "carvalho",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 193044
+  },
+  {
+   "arquivo": "carvalho-lowpoly-inverno.glb",
+   "especie": "carvalho",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 48656
+  },
+  {
+   "arquivo": "carvalho-stylized-primavera.glb",
+   "especie": "carvalho",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 482760
+  },
+  {
+   "arquivo": "carvalho-stylized-verao.glb",
+   "especie": "carvalho",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 543696
+  },
+  {
+   "arquivo": "carvalho-stylized-outono.glb",
+   "especie": "carvalho",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 392028
+  },
+  {
+   "arquivo": "carvalho-stylized-inverno.glb",
+   "especie": "carvalho",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 71500
+  },
+  {
+   "arquivo": "carvalho-painterly-primavera.glb",
+   "especie": "carvalho",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 795892
+  },
+  {
+   "arquivo": "carvalho-painterly-verao.glb",
+   "especie": "carvalho",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 856832
+  },
+  {
+   "arquivo": "carvalho-painterly-outono.glb",
+   "especie": "carvalho",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 520388
+  },
+  {
+   "arquivo": "carvalho-painterly-inverno.glb",
+   "especie": "carvalho",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 93156
+  },
+  {
+   "arquivo": "betula-lowpoly-primavera.glb",
+   "especie": "betula",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 97664
+  },
+  {
+   "arquivo": "betula-lowpoly-verao.glb",
+   "especie": "betula",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 97664
+  },
+  {
+   "arquivo": "betula-lowpoly-outono.glb",
+   "especie": "betula",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 65984
+  },
+  {
+   "arquivo": "betula-lowpoly-inverno.glb",
+   "especie": "betula",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 34580
+  },
+  {
+   "arquivo": "betula-stylized-primavera.glb",
+   "especie": "betula",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 198848
+  },
+  {
+   "arquivo": "betula-stylized-verao.glb",
+   "especie": "betula",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 198844
+  },
+  {
+   "arquivo": "betula-stylized-outono.glb",
+   "especie": "betula",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 128356
+  },
+  {
+   "arquivo": "betula-stylized-inverno.glb",
+   "especie": "betula",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 58860
+  },
+  {
+   "arquivo": "betula-painterly-primavera.glb",
+   "especie": "betula",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 466196
+  },
+  {
+   "arquivo": "betula-painterly-verao.glb",
+   "especie": "betula",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 466196
+  },
+  {
+   "arquivo": "betula-painterly-outono.glb",
+   "especie": "betula",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 233108
+  },
+  {
+   "arquivo": "betula-painterly-inverno.glb",
+   "especie": "betula",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 83848
+  },
+  {
+   "arquivo": "bordo-lowpoly-primavera.glb",
+   "especie": "bordo",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 147340
+  },
+  {
+   "arquivo": "bordo-lowpoly-verao.glb",
+   "especie": "bordo",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 147336
+  },
+  {
+   "arquivo": "bordo-lowpoly-outono.glb",
+   "especie": "bordo",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 107016
+  },
+  {
+   "arquivo": "bordo-lowpoly-inverno.glb",
+   "especie": "bordo",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 31452
+  },
+  {
+   "arquivo": "bordo-stylized-primavera.glb",
+   "especie": "bordo",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 313036
+  },
+  {
+   "arquivo": "bordo-stylized-verao.glb",
+   "especie": "bordo",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 313036
+  },
+  {
+   "arquivo": "bordo-stylized-outono.glb",
+   "especie": "bordo",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 223324
+  },
+  {
+   "arquivo": "bordo-stylized-inverno.glb",
+   "especie": "bordo",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 55568
+  },
+  {
+   "arquivo": "bordo-painterly-primavera.glb",
+   "especie": "bordo",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 622488
+  },
+  {
+   "arquivo": "bordo-painterly-verao.glb",
+   "especie": "bordo",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 622484
+  },
+  {
+   "arquivo": "bordo-painterly-outono.glb",
+   "especie": "bordo",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 391120
+  },
+  {
+   "arquivo": "bordo-painterly-inverno.glb",
+   "especie": "bordo",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 74660
+  },
+  {
+   "arquivo": "cerejeira-lowpoly-primavera.glb",
+   "especie": "cerejeira",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 216896
+  },
+  {
+   "arquivo": "cerejeira-lowpoly-verao.glb",
+   "especie": "cerejeira",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 289168
+  },
+  {
+   "arquivo": "cerejeira-lowpoly-outono.glb",
+   "especie": "cerejeira",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 141048
+  },
+  {
+   "arquivo": "cerejeira-lowpoly-inverno.glb",
+   "especie": "cerejeira",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 52044
+  },
+  {
+   "arquivo": "cerejeira-stylized-primavera.glb",
+   "especie": "cerejeira",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 441248
+  },
+  {
+   "arquivo": "cerejeira-stylized-verao.glb",
+   "especie": "cerejeira",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 595428
+  },
+  {
+   "arquivo": "cerejeira-stylized-outono.glb",
+   "especie": "cerejeira",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 272504
+  },
+  {
+   "arquivo": "cerejeira-stylized-inverno.glb",
+   "especie": "cerejeira",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 74844
+  },
+  {
+   "arquivo": "cerejeira-painterly-primavera.glb",
+   "especie": "cerejeira",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 772660
+  },
+  {
+   "arquivo": "cerejeira-painterly-verao.glb",
+   "especie": "cerejeira",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 908876
+  },
+  {
+   "arquivo": "cerejeira-painterly-outono.glb",
+   "especie": "cerejeira",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 291304
+  },
+  {
+   "arquivo": "cerejeira-painterly-inverno.glb",
+   "especie": "cerejeira",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 97116
+  },
+  {
+   "arquivo": "pinheiro-lowpoly-primavera.glb",
+   "especie": "pinheiro",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 105020
+  },
+  {
+   "arquivo": "pinheiro-lowpoly-verao.glb",
+   "especie": "pinheiro",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 105020
+  },
+  {
+   "arquivo": "pinheiro-lowpoly-outono.glb",
+   "especie": "pinheiro",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 105016
+  },
+  {
+   "arquivo": "pinheiro-lowpoly-inverno.glb",
+   "especie": "pinheiro",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 105016
+  },
+  {
+   "arquivo": "pinheiro-stylized-primavera.glb",
+   "especie": "pinheiro",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 348584
+  },
+  {
+   "arquivo": "pinheiro-stylized-verao.glb",
+   "especie": "pinheiro",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 348584
+  },
+  {
+   "arquivo": "pinheiro-stylized-outono.glb",
+   "especie": "pinheiro",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 348584
+  },
+  {
+   "arquivo": "pinheiro-stylized-inverno.glb",
+   "especie": "pinheiro",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 348580
+  },
+  {
+   "arquivo": "pinheiro-painterly-primavera.glb",
+   "especie": "pinheiro",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 488120
+  },
+  {
+   "arquivo": "pinheiro-painterly-verao.glb",
+   "especie": "pinheiro",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 488120
+  },
+  {
+   "arquivo": "pinheiro-painterly-outono.glb",
+   "especie": "pinheiro",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 488120
+  },
+  {
+   "arquivo": "pinheiro-painterly-inverno.glb",
+   "especie": "pinheiro",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 488120
+  },
+  {
+   "arquivo": "mogno-lowpoly-primavera.glb",
+   "especie": "mogno",
+   "estilo": "lowpoly",
+   "estacao": "primavera",
+   "bytes": 208752
+  },
+  {
+   "arquivo": "mogno-lowpoly-verao.glb",
+   "especie": "mogno",
+   "estilo": "lowpoly",
+   "estacao": "verao",
+   "bytes": 230920
+  },
+  {
+   "arquivo": "mogno-lowpoly-outono.glb",
+   "especie": "mogno",
+   "estilo": "lowpoly",
+   "estacao": "outono",
+   "bytes": 230920
+  },
+  {
+   "arquivo": "mogno-lowpoly-inverno.glb",
+   "especie": "mogno",
+   "estilo": "lowpoly",
+   "estacao": "inverno",
+   "bytes": 185028
+  },
+  {
+   "arquivo": "mogno-stylized-primavera.glb",
+   "especie": "mogno",
+   "estilo": "stylized",
+   "estacao": "primavera",
+   "bytes": 430300
+  },
+  {
+   "arquivo": "mogno-stylized-verao.glb",
+   "especie": "mogno",
+   "estilo": "stylized",
+   "estacao": "verao",
+   "bytes": 485416
+  },
+  {
+   "arquivo": "mogno-stylized-outono.glb",
+   "especie": "mogno",
+   "estilo": "stylized",
+   "estacao": "outono",
+   "bytes": 485416
+  },
+  {
+   "arquivo": "mogno-stylized-inverno.glb",
+   "especie": "mogno",
+   "estilo": "stylized",
+   "estacao": "inverno",
+   "bytes": 380896
+  },
+  {
+   "arquivo": "mogno-painterly-primavera.glb",
+   "especie": "mogno",
+   "estilo": "painterly",
+   "estacao": "primavera",
+   "bytes": 789900
+  },
+  {
+   "arquivo": "mogno-painterly-verao.glb",
+   "especie": "mogno",
+   "estilo": "painterly",
+   "estacao": "verao",
+   "bytes": 845024
+  },
+  {
+   "arquivo": "mogno-painterly-outono.glb",
+   "especie": "mogno",
+   "estilo": "painterly",
+   "estacao": "outono",
+   "bytes": 845020
+  },
+  {
+   "arquivo": "mogno-painterly-inverno.glb",
+   "especie": "mogno",
+   "estilo": "painterly",
+   "estacao": "inverno",
+   "bytes": 655036
+  }
+ ]
+}

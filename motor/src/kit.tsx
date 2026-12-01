@@ -11,6 +11,8 @@ import { aleatorio, entrada } from "./tempo";
 import { Arvore3D, Casa3D, Predio3D, Montanha3D, Pedra3D, Nuvem3D } from "./mundo3d";
 import { objetoPapel } from "./papelMundo";
 import { useThree } from "@react-three/fiber";
+import { temObjetoCat } from "./objetosCatalogo";
+import { Objeto3DCat } from "./objetosDesenho";
 
 export type Ctx = { estilo: Estilo; pele: Pele };
 export const EstiloCtx = createContext<Ctx>({ estilo: "3d", pele: PELES["3d"] });
@@ -227,7 +229,7 @@ export const ObjetoDestaque: React.FC<{ qual?: Objeto; giro?: number }> = ({ qua
       case "computador": return <group><Solido geo={<boxGeometry args={[1.2, 0.75, 0.08]} />} cor="#2b2d42" pos={[0, 0.25, 0]} /><mesh position={[0, 0.25, 0.05]}><boxGeometry args={[1.08, 0.63, 0.01]} /><meshBasicMaterial color="#5ec8ff" /></mesh><Solido geo={<boxGeometry args={[0.12, 0.35, 0.1]} />} cor="#8d99ae" pos={[0, -0.27, 0]} /><Solido geo={<boxGeometry args={[0.6, 0.05, 0.35]} />} cor="#8d99ae" pos={[0, -0.45, 0]} /></group>;
       case "telefone": return <group><Solido geo={<boxGeometry args={[0.55, 1.05, 0.08]} />} cor="#2b2d42" /><mesh position={[0, 0, 0.05]}><boxGeometry args={[0.47, 0.9, 0.01]} /><meshBasicMaterial color="#8ecae6" /></mesh></group>;
       case "comida": return <group><Solido geo={<sphereGeometry args={[0.5, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />} cor="#e9a35c" pos={[0, 0.12, 0]} /><Solido geo={<cylinderGeometry args={[0.52, 0.52, 0.12, 20]} />} cor="#6b3e26" /><Solido geo={<cylinderGeometry args={[0.55, 0.55, 0.04, 20]} />} cor="#7bc950" pos={[0, 0.08, 0]} /><Solido geo={<cylinderGeometry args={[0.5, 0.46, 0.16, 20]} />} cor="#e9a35c" pos={[0, -0.14, 0]} /></group>;
-      default: return ex(forma("estrela", 0.6, 0.27), "#ffd23f");
+      default: return temObjetoCat(qual) ? <Objeto3DCat id={qual} /> : ex(forma("estrela", 0.6, 0.27), "#ffd23f"); // objetos descritos por dados (objetosCatalogo.ts)
     }
   })();
   return <group rotation={[0, giro, 0]}>{corpo}</group>;

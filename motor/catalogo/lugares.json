@@ -72,6 +72,167 @@
    "nome": "Estação espacial",
    "dica": "",
    "pronto": "*"
+  },
+  {
+   "id": "cozinha",
+   "nome": "Cozinha",
+   "dica": "cozinha de casa: fogão, geladeira, pia, mesa com cadeiras",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "sala",
+   "nome": "Sala de estar",
+   "dica": "sala de casa: sofá, TV, tapete, estante, abajur",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "quarto",
+   "nome": "Quarto",
+   "dica": "quarto: cama, criado-mudo, guarda-roupa, escrivaninha",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "salaDeAula",
+   "nome": "Sala de aula",
+   "dica": "sala de aula por dentro: lousa, carteiras, mesa do professor",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "laboratorio",
+   "nome": "Laboratório",
+   "dica": "laboratório de ciências: bancadas, frascos coloridos, microscópio",
+   "pronto": "*",
+   "parecido": "hospital"
+  },
+  {
+   "id": "museu",
+   "nome": "Museu",
+   "dica": "museu: vasos e busto em pedestais, vitrine, quadros, esqueleto de dinossauro",
+   "pronto": "*",
+   "parecido": "castelo"
+  },
+  {
+   "id": "biblioteca",
+   "nome": "Biblioteca",
+   "dica": "biblioteca: estantes altas cheias de livros, mesas de leitura",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "tribunal",
+   "nome": "Tribunal",
+   "dica": "tribunal: mesa alta do juiz, banco das testemunhas, mesas dos advogados",
+   "pronto": "*",
+   "parecido": "castelo"
+  },
+  {
+   "id": "palco",
+   "nome": "Palco de teatro",
+   "dica": "palco de teatro: cortinas vermelhas, holofotes, plateia",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "caverna",
+   "nome": "Caverna",
+   "dica": "caverna escura: estalactites, cristais que brilham, tochas",
+   "pronto": "*",
+   "parecido": "montanha"
+  },
+  {
+   "id": "fazenda",
+   "nome": "Fazenda",
+   "dica": "fazenda: celeiro vermelho, silo, feno, trator, cerca, galinhas",
+   "pronto": "*",
+   "parecido": "campo"
+  },
+  {
+   "id": "porto",
+   "nome": "Porto",
+   "dica": "porto: cais, navios, guindaste, contêineres, farol ao fundo",
+   "pronto": "*",
+   "parecido": "praia"
+  },
+  {
+   "id": "estacaoTrem",
+   "nome": "Estação de trem",
+   "dica": "estação de trem: plataforma, trem parado, relógio, bancos",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "mercado",
+   "nome": "Mercado (feira)",
+   "dica": "feira ao ar livre: barracas listradas com frutas, caixas, bandeirinhas",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "ruaNoite",
+   "nome": "Rua à noite",
+   "dica": "rua da cidade à noite: prédios com janelas acesas, postes, letreiro neon",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "parque",
+   "nome": "Parque",
+   "dica": "parque da cidade: árvores, chafariz, bancos, lago com patos",
+   "pronto": "*",
+   "parecido": "campo"
+  },
+  {
+   "id": "piramides",
+   "nome": "Pirâmides",
+   "dica": "deserto com pirâmides antigas, esfinge, obelisco, camelo",
+   "pronto": [
+    "3d",
+    "palito",
+    "cartao",
+    "blocos",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "deserto"
+  },
+  {
+   "id": "vulcao",
+   "nome": "Vulcão",
+   "dica": "vulcão em erupção: lava brilhando, rochas escuras, cinzas no ar",
+   "pronto": [
+    "3d",
+    "palito",
+    "cartao",
+    "blocos",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "montanha"
+  },
+  {
+   "id": "polo",
+   "nome": "Polo (gelo)",
+   "dica": "polo gelado: neve, iglu, pinguins, icebergues",
+   "pronto": "*",
+   "parecido": "montanha"
+  },
+  {
+   "id": "selva",
+   "nome": "Selva",
+   "dica": "selva tropical: árvores enormes, cipós, samambaias, rio, papagaio",
+   "pronto": "*",
+   "parecido": "floresta"
+  },
+  {
+   "id": "cemiterio",
+   "nome": "Cemitério",
+   "dica": "cemitério com neblina: lápides, mausoléu, cerca de ferro, árvore seca",
+   "pronto": "*",
+   "parecido": "floresta"
   }
  ]
 }

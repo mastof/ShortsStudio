@@ -54,7 +54,7 @@ function pedidoPlano(frases, tema) {
       `Objetos: ${comDica(CAT.objetos)}.`,
       `Personagens (no máximo 3, use "id" curto): pele (hex), cabelo {estilo: ${CABELOS.join('|')}, cor hex}, chapeu (${CHAPEUS.join('|')} ou null), corChapeu, tipoRoupa (${ROUPAS.join('|')}), roupa (cor hex), cor2 (2ª cor, para listrada), calca, bigode, barba, oculos (true/false), adereco (${ADERECOS.join('|')} ou null), andar (${ANDARES.join('|')}), altura (0.8 criança .. 1.1 alto). Vista-os de acordo com a história (época, profissão).`,
       'Textos na tela são curtos (até 5 palavras), em português, e só quando ajudam: não repita a narração (a legenda já mostra).',
-      'Formato: {"personagens":[{"id":"a","nome":"...", ...}],"cenas":[{"n":1,"tipo":"gancho","lugar":"floresta","hora":"dia","estacao":"verao","quem":["a"],"fala":"a","acao":"surpreso","objeto":"estrela","texto":"...","numero":"","itens":[],"a":{"rotulo":"","objeto":""},"b":{"rotulo":"","objeto":""},"anos":[]}]}',
+      'Formato: {"personagens":[{"id":"a","nome":"...", ...}],"cenas":[{"n":1,"tipo":"gancho","lugar":"floresta","hora":"dia","estacao":"verao","quem":["a"],"fala":"a","acao":"surpreso","objeto":"estrela","texto":"...","numero":"","itens":[],"a":{"rotulo":"","objeto":""},"b":{"rotulo":"","objeto":""},"anos":[],"autor":""}]}',
       'Frases:', ...frases.map((f, i) => `${i + 1}. ${f.texto}`),
     ].filter(Boolean).join('\n'),
   };
@@ -91,10 +91,11 @@ function limparPlano(bruto, frases, tecnica = 'hibrido') {
       tipo, lugar, hora: umDe(c.hora, ['manha', 'dia', 'tarde', 'anoitecer', 'noite'], horaAnt), estacao: umDe(c.estacao, ['primavera', 'verao', 'outono', 'inverno'], estAnt),
       quem: quem.length ? quem : [pers[0].id], fala: ids.has(c.fala) ? c.fala : (quem[0] || pers[0].id),
       acao: doCat(CAT.acoes, c.acao, undefined), objeto: doCat(CAT.objetos, c.objeto, undefined),
-      texto: curto(c.texto, 42) || undefined, numero: curto(c.numero, 12) || undefined,
+      texto: curto(c.texto, tipo === 'citacao' ? 90 : 42) || undefined, numero: curto(c.numero, 12) || undefined,
+      autor: tipo === 'citacao' ? curto(c.autor, 30) || undefined : undefined,
       itens: Array.isArray(c.itens) ? c.itens.slice(0, 3).map((x) => curto(x, 22)).filter(Boolean) : undefined,
-      a: c.a ? { rotulo: curto(c.a.rotulo, 18), objeto: doCat(CAT.objetos, c.a.objeto, undefined), personagem: ids.has(c.a.personagem) ? c.a.personagem : undefined } : undefined,
-      b: c.b ? { rotulo: curto(c.b.rotulo, 18), objeto: doCat(CAT.objetos, c.b.objeto, undefined), personagem: ids.has(c.b.personagem) ? c.b.personagem : undefined } : undefined,
+      a: c.a ? { rotulo: curto(c.a.rotulo, tipo === 'mitoVerdade' ? 48 : 18), objeto: doCat(CAT.objetos, c.a.objeto, undefined), personagem: ids.has(c.a.personagem) ? c.a.personagem : undefined } : undefined,
+      b: c.b ? { rotulo: curto(c.b.rotulo, tipo === 'mitoVerdade' ? 48 : 18), objeto: doCat(CAT.objetos, c.b.objeto, undefined), personagem: ids.has(c.b.personagem) ? c.b.personagem : undefined } : undefined,
       anos: Array.isArray(c.anos) ? c.anos.slice(0, 4).map((x) => curto(x, 10)).filter(Boolean) : undefined,
     };
   });

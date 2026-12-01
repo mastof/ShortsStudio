@@ -7,6 +7,8 @@ import { EXEMPLO } from "./exemplo";
 import type { Plano } from "./tipos";
 import { Macaneta } from "./videos/Macaneta";
 import { VitrineLowPoly } from "./videos/VitrineLowPoly";
+import { PranchaObjetos } from "./pranchaObjetos";
+import { PranchaTipos } from "./pranchaTipos";
 
 // "Motor": recebe o plano por --props (o ShortsStudio grava plano.json). Sem props, toca o exemplo dos 12 tipos.
 export const RemotionRoot: React.FC = () => (
@@ -26,5 +28,7 @@ export const RemotionRoot: React.FC = () => (
     calculateMetadata={({ props }) => ({ height: 120 + 540 * Math.min(4, Math.max(1, ((props as unknown as Plano).personagens || []).length)) })} />
   <Composition id="VitrineLowPoly" component={VitrineLowPoly} fps={30} width={1080} height={1080} durationInFrames={90} />
   <Composition id="Macaneta" component={Macaneta} fps={30} width={1080} height={1920} durationInFrames={431} />
+  <Composition id="PranchaObjetos" component={PranchaObjetos as unknown as React.FC<Record<string, unknown>>} defaultProps={EXEMPLO as unknown as Record<string, unknown>} fps={30} width={1080} height={1920} durationInFrames={1} />
+  <Composition id="PranchaTipos" component={PranchaTipos as unknown as React.FC<Record<string, unknown>>} defaultProps={EXEMPLO as unknown as Record<string, unknown>} fps={30} width={1080} height={1920} durationInFrames={600} />
   </>
 );

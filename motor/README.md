@@ -21,6 +21,7 @@ o motor desenha tudo com componentes prontos, sempre no mesmo padrão de qualida
 
 - `src/tipos.ts` — o plano (`Plano`): estilo, personagens, uma `Cena` por frase com tempo, tipo, lugar, ação, objeto e textos.
 - `src/cenas.tsx` — os 12 tipos de cena (gancho, fala, diálogo, lugar, objeto, número, lista, comparação, linha do tempo, ação, virada, final): posição dos atores, câmera e letreiros.
+- `src/tiposCenaCatalogo.ts` — os tipos de cena novos descritos por dados (atores, tomadas de câmera, letreiro, filtro), lidos igual pelas três famílias (cena3d, cenas, recorte); `src/tiposCenaVisual.tsx` desenha letreiro e filtro por cima (`EnvelopeTipo`). Conferência: composição `PranchaTipos` (9 cenas, `--frame=0`).
 - `src/kit.tsx` — o mundo: chão, céu, 10 lugares (cidade, floresta, campo, praia, montanha, espaço, mar, castelo, deserto, escola) e 20 objetos, cada um com as três peles.
 - `src/boneco.ts` — o boneco 2D de peças desenhado por código: cabelos, chapéus, roupas, adereços, rosto e expressões, em 4 vistas (frente, 3/4, lado, costas) e 14 ações (anda com 5 jeitos de andar, corre, pula, acena, conjura, ri, cochila…). Nada de recortar imagem gerada: por isso ele fica inteiro em qualquer ângulo.
 - `src/personagem.tsx` — o boneco no mundo: cartão 2D que escolhe a vista pelo ângulo da câmera (papel e híbrido) ou boneco 3D com as mesmas peças.
@@ -34,4 +35,13 @@ npm run estudio      # abre o Remotion Studio com o exemplo dos 12 tipos de cena
 npx remotion render src/index.ts Motor saida.mp4 --props=plano.json
 ```
 
+## Lugares-receita e árvores
+
+- `src/lugaresCatalogo.ts` — os lugares novos (cozinha, sala, quarto, sala de aula, laboratório, museu, biblioteca, tribunal, palco, caverna, fazenda, porto, estação de trem, mercado, rua à noite, parque, pirâmides, vulcão, polo, selva, cemitério) como **receitas em dados**: sala ou terreno, céu/paleta, neblina, clima e a lista de peças.
+- `src/lugaresMontador.tsx` — um montador só para todas as técnicas (3D/palito/cartão/blocos com céu físico e texturas ricas; híbrido com contorno; papel como maquete sem teto; recorte só o mundo). As peças são formas simples do `Solido` do kit, então ganham a pele de cada técnica.
+- `src/arvoresGLB.tsx` — árvores do tree.js assadas em `.glb` (`public/arvores/`, índice em `indice.json`): carregadas com GLTFLoader de `staticFile` (o render espera pelo Suspense do ThreeCanvas), escolhidas pela estação do plano e pela técnica (stylized no 3D, low-poly no híbrido/recorte, painterly no papel), com balanço de vento por código.
+- `ferramentas/arvores/` — ferramenta separada que gera os `.glb` (`npm install` e `node gerar.mjs` lá dentro): abre um Chromium headless com WebGPU (Playwright global), cria cada árvore com `@casmo/tree.js` e exporta o "Baked Tree" (MeshStandardMaterial, roda em WebGL). 6 espécies × 3 estilos × 4 estações.
+- Conferência: `conferencia/lugares/render.sh <estilo>` (depois de `npx remotion bundle src/index.ts --out-dir build-lugares`) gera as pranchas na `PranchaObjetos` (9 lugares por folha, pelo mesmo caminho do vídeo).
+
 Créditos: ideias de [papercraft](https://github.com/xikhar/papercraft) (MIT) e da skill cartoon-3d-short (MIT); o jeito de montar personagens por peças desenhadas em código veio de um colega. Nenhum código foi copiado.
+Árvores: [tree.js](https://github.com/casmo/tree.js) de Casmo (licença MIT; cópia em `public/arvores/LICENSE-tree.js.txt`) — os `.glb` em `public/arvores/` foram gerados com ela.

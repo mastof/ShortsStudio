@@ -72,6 +72,153 @@
    "nome": "Final",
    "dica": "a última frase, com \"texto\" = a chamada para comentar",
    "pronto": "*"
+  },
+  {
+   "id": "closeDramatico",
+   "nome": "Close dramático",
+   "dica": "momento tenso ou emotivo: a câmera chega devagar no rosto de quem está em \"quem\", com faixas de cinema; \"texto\" opcional vira legenda curta embaixo",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "fala"
+  },
+  {
+   "id": "deCostas",
+   "nome": "De costas",
+   "dica": "o personagem olha o lugar de costas para nós (chegou, contempla, vai partir); \"texto\" opcional no topo",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "lugar"
+  },
+  {
+   "id": "subjetiva",
+   "nome": "Câmera subjetiva",
+   "dica": "o que o 1º de \"quem\" vê com os próprios olhos: o 2º de \"quem\" vem andando até a câmera e acena (com 1 só, ele vem até nós); \"texto\" opcional",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "fala"
+  },
+  {
+   "id": "zoomRevelacao",
+   "nome": "Zoom da revelação",
+   "dica": "a revelação com zoom brusco e clarão no rosto surpreso; \"texto\" curto de impacto",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "virada"
+  },
+  {
+   "id": "contagem",
+   "nome": "Contagem regressiva",
+   "dica": "suspense antes de algo acontecer: conta de \"numero\" (ex.: \"3\") até 1 e mostra \"texto\" no fim (ex.: \"JÁ!\")",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "numero"
+  },
+  {
+   "id": "antesDepois",
+   "nome": "Antes e depois",
+   "dica": "a mesma coisa transformada: \"a\" = antes {rotulo, objeto} e \"b\" = depois {rotulo, objeto}; troca no meio da frase",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "comparacao"
+  },
+  {
+   "id": "top3",
+   "nome": "Top 3",
+   "dica": "ranking: \"itens\" do 1º ao 3º lugar (revela do 3º para o 1º), \"objeto\" = o prêmio nos pódios",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "lista"
+  },
+  {
+   "id": "mapaRota",
+   "nome": "Mapa com rota",
+   "dica": "viagem de um lugar a outro vista do alto: \"a\".rotulo = saída, \"b\".rotulo = chegada, \"texto\" opcional (distância, tempo)",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "lugar"
+  },
+  {
+   "id": "citacao",
+   "nome": "Citação",
+   "dica": "uma frase famosa: \"texto\" = a citação (até 90 letras) e \"autor\" = quem disse",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "fala"
+  },
+  {
+   "id": "pergunta",
+   "nome": "Pergunta ao público",
+   "dica": "pergunta direta para quem assiste: \"texto\" = a pergunta; \"itens\" opcionais = até 3 respostas (quiz)",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "gancho"
+  },
+  {
+   "id": "telaDividida",
+   "nome": "Tela dividida",
+   "dica": "duas pessoas em lugares diferentes ao mesmo tempo (telefonema, rivais): precisa de 2 em \"quem\"; \"a\".rotulo e \"b\".rotulo nomeiam cada metade, \"texto\" opcional no meio",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "dialogo"
+  },
+  {
+   "id": "flashback",
+   "nome": "Flashback",
+   "dica": "lembrança do passado em tom sépia de filme antigo; \"texto\" = quando foi (ex.: \"Verão de 1998\")",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "fala"
+  },
+  {
+   "id": "cameraLenta",
+   "nome": "Câmera lenta",
+   "dica": "um instante decisivo em câmera lenta, com a câmera girando em volta; use \"acao\" (pula, comemora, surpreso…) e \"texto\" opcional",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "acao"
+  },
+  {
+   "id": "perseguicao",
+   "nome": "Perseguição",
+   "dica": "o 1º de \"quem\" foge correndo e o 2º corre atrás; \"texto\" opcional",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "acao"
+  },
+  {
+   "id": "planoAereo",
+   "nome": "Plano aéreo",
+   "dica": "o lugar visto bem do alto, com o personagem pequeno andando; \"texto\" opcional = nome do lugar",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "lugar"
+  },
+  {
+   "id": "silhueta",
+   "nome": "Silhueta de mistério",
+   "dica": "alguém misterioso, escuro contra a luz do fim de tarde; \"texto\" opcional (sem texto aparece \"???\")",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "virada"
+  },
+  {
+   "id": "placar",
+   "nome": "Placar",
+   "dica": "disputa com resultado: \"numero\" = placar (\"3x1\"), \"a\"/\"b\" com \"rotulo\" e \"personagem\" (ou \"objeto\"); quem ganha comemora",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "comparacao"
+  },
+  {
+   "id": "manchete",
+   "nome": "Manchete de jornal",
+   "dica": "notícia que parou o mundo: um jornal gira até a tela; \"texto\" = a manchete, \"itens\"[0] opcional = a linha de baixo (data, local)",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "virada"
+  },
+  {
+   "id": "checklist",
+   "nome": "Checklist",
+   "dica": "passos ou requisitos marcados um a um: \"itens\" = até 3 itens curtos",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "lista"
+  },
+  {
+   "id": "mitoVerdade",
+   "nome": "Mito × verdade",
+   "dica": "desmente uma crença: \"a\".rotulo = o mito, \"b\".rotulo = a verdade (até 48 letras cada)",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "comparacao"
+  },
+  {
+   "id": "alerta",
+   "nome": "Alerta",
+   "dica": "aviso de perigo ou de erro comum, com faixa amarela e tela pulsando em vermelho; \"texto\" = o aviso curto",
+   "pronto": ["3d", "papel", "recorte", "hibrido", "blocos"],
+   "parecido": "virada"
   }
  ]
 }

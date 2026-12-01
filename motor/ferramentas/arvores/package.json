@@ -1,0 +1,14 @@
+{
+  "name": "shortsstudio-arvores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramenta separada: gera árvores assadas (.glb) com @casmo/tree.js num Chromium headless com WebGPU, para o motor usar em WebGL.",
+  "scripts": {
+    "gerar": "node gerar.mjs"
+  },
+  "dependencies": {
+    "@casmo/tree.js": "^0.9.0",
+    "three": "^0.187.0"
+  }
+}

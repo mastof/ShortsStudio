@@ -25,11 +25,15 @@ import { VidaFloresta } from "./vidaFloresta";
 import { texturaRica } from "./texturas";
 import { Enfermaria, LuzInterior } from "./hospital";
 import { EstacaoDentro, EstacaoFora } from "./estacao";
+import { MundoReceita, temReceita } from "./lugaresMontador";
+import { receitaInterna, RECEITAS } from "./lugaresCatalogo";
+import { BosqueGLB } from "./arvoresGLB";
 import { cameraCena, type Cam } from "./camera";
 import { Letreiros, Acabamento } from "./cenas";
 import { ambiente, PELES, misturar } from "./estilos";
 import { lerp, aleatorio } from "./tempo";
 import type { Cena, Personagem, Palavra, Objeto, Lugar, Estilo } from "./tipos";
+import { arranjoTipo, camTipo, velTipo, atrasoObjetos, UNID_3D } from "./tiposCenaCatalogo";
 
 type Estacao = "primavera" | "verao" | "outono" | "inverno";
 type V3 = [number, number, number];
@@ -116,6 +120,7 @@ const Mundo3DVivo: React.FC<{ c: Cena; t: number; tema: Tema3D }> = ({ c, t, tem
       {lugar === "deserto" && tema.vivo && <DesertoCanion t={t} />}
       {lugar === "floresta" && tema.vivo && !neve && <VidaFloresta t={t} chao={chaoFixo} dia={!noite} />}
       {lugar === "floresta" && tema.vivo && !neve && <FlorestaProfunda t={t} chao={chaoFixo} dia={!noite && hora !== "anoitecer"} lago={LAGO[lugar]} />}
+      {(lugar === "floresta" || lugar === "campo") && <BosqueGLB especies={lugar === "floresta" ? ["pinheiro", "carvalho", "betula"] : ["carvalho", "bordo", "cerejeira"]} n={lugar === "floresta" ? 6 : 4} z={[-16, -6]} x={10} alt={[3.2, 4.6]} t={t} est={est} estilo="stylized" semente={lugar.length + 5} chao={chaoFixo} livre={(x, z) => chaoFixo(x, z) < 0.6 && !clareiras.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + 1)} />}{/* árvores do tree.js (arvoresGLB.tsx) */}
       {tema.Extras && <tema.Extras lugar={lugar} hora={hora} est={est} t={t} noite={noite} neve={neve} escala={E} />}
       {itens.map((it, i) => {
         const sem = Math.round(Math.abs(it.x * 17 + it.z * 31));
@@ -253,6 +258,11 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
     case "acao": { const move = !c.acao || c.acao === "anda" || c.acao === "corre"; A(0, move ? lerp(-2.2, 2.2, k) : 0, 0.3, move ? 1.1 : 0, c.acao || "corre"); break; }
     case "final": if (quem[1]) { A(0, -0.6, 0, 0.25, "acena"); A(1, 0.6, -0.2, -0.25, "acena"); } else A(0, 0, 0, 0, "acena"); break;
   }
+  // tipos novos (tiposCenaCatalogo.ts): atores e objetos vêm da ficha
+  const arrT = arranjoTipo(c, k, quem.length, (id) => quem.indexOf(id));
+  if (arrT) { arrT.atores.forEach((a) => A(a.i, a.x, a.z, a.rumo, a.acao)); const atr = atrasoObjetos(c, dur);
+    extra = arrT.objetos.map((o, j) => { const at = o.atraso || atr[+o.chave.slice(1)] || 3; const filho = <group scale={o.escala}><ObjetoDestaque qual={o.qual} giro={giro + j} /></group>;
+      return o.pedestal ? ped(o.x, o.z, o.pedestal, at, filho, j) : <Peca key={j} x={o.x} y={1.25 + o.y + Math.sin(frame / 12) * 0.08} z={o.z} atraso={at}>{filho}</Peca>; }); }
 
   // ---------- tomadas (cortes secos entre ângulos)
   const fa = atores.find((a) => falante(a.i)) || atores[0], ou = atores.find((a) => a !== fa);
@@ -270,7 +280,7 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
   }
   let cam: Cam;
   if (lista) { const n = Math.max(1, Math.min(lista.length, Math.round(dur / fps / 1.5))); const idx = Math.min(n - 1, Math.floor(k * n)); cam = lista[idx](k * n - idx); }
-  else cam = cameraCena(c, k, frame, dur, 1);
+  else cam = camTipo(c, k, frame, atores.map((a) => ({ x: a.x, z: a.z, alt: a.hy / UNID_3D.cabeca })), UNID_3D) || cameraCena(c, k, frame, dur, 1);
   if (c.tipo === "virada" && frame < 16) { const r = Math.sin(frame * 2.3) * 0.06 * (1 - frame / 16); cam = { ...cam, pos: [cam.pos[0] + r, cam.pos[1] + r * 0.6, cam.pos[2]] }; }
   // câmera na mão bem leve
   const m = (a: number, b: number) => Math.sin(frame * a + c.ini) * 0.6 + Math.sin(frame * b + c.ini * 1.7) * 0.4;
@@ -279,10 +289,11 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
   if (c.lugar === "estacao" && !atores.length) cam = { pos: [lerp(-8.5, -7, k), lerp(-0.6, 0.2, k), lerp(12, 10.5, k)], alvo: [0.9, -0.6, 0], fov: 40 };
   else if (c.lugar === "estacao") cam = { ...cam, pos: [Math.max(-2.55, Math.min(2.55, cam.pos[0])), Math.min(2.85, cam.pos[1]), Math.min(10.5, cam.pos[2])] };
   if (c.lugar === "hospital") cam = { ...cam, pos: [Math.max(-5.2, Math.min(5.2, cam.pos[0])), Math.min(2.85, cam.pos[1]), Math.min(10.5, cam.pos[2])] };
+  if (receitaInterna(c.lugar)) cam = { ...cam, pos: [Math.max(-5.3, Math.min(5.3, cam.pos[0])), Math.min((RECEITAS[c.lugar!].sala!.altura ?? 3.6) - 0.5, cam.pos[1]), Math.min(11.6, cam.pos[2])] }; // salas-receita: câmera dentro
 
   const pele = PELES[estilo];
   const amb = ambiente(c.lugar || "campo", c.hora || "dia", "3d");
-  const luzReal = !!tema.luzReal && !solDe(c.hora || "dia", c.lugar || "campo").noite && c.lugar !== "hospital" && c.lugar !== "estacao";
+  const luzReal = !!tema.luzReal && !solDe(c.hora || "dia", c.lugar || "campo").noite && c.lugar !== "hospital" && c.lugar !== "estacao" && !receitaInterna(c.lugar) && RECEITAS[c.lugar || ""]?.hora !== "noite" && !RECEITAS[c.lugar || ""]?.ceuProprio;
   const foco = Math.hypot(cam.pos[0] - cam.alvo[0], cam.pos[1] - cam.alvo[1], cam.pos[2] - cam.alvo[2]);
   const b = bocaEm(palavras, c.ini + t);
   return (
@@ -291,13 +302,13 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
         <ThreeCanvas width={width} height={height} shadows gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} camera={{ fov: cam.fov, position: cam.pos, near: 0.1, far: 200 }}>
           <EstiloCtx.Provider value={{ estilo, pele }}>
             <Camera cam={cam} />
-            {c.lugar === "hospital" ? <MundoHospital t={t} /> : c.lugar === "estacao" ? (atores.length ? <EstacaoDentro t={t} novas={c.objeto === "estrela"} /> : <EstacaoFora t={t} jato={c.objeto === "estrela" ? Math.min(1, k * 2.5) : 0} />) : <Mundo3DVivo c={c} t={t} tema={tema} />}
+            {c.lugar === "hospital" ? <MundoHospital t={t} /> : c.lugar === "estacao" ? (atores.length ? <EstacaoDentro t={t} novas={c.objeto === "estrela"} /> : <EstacaoFora t={t} jato={c.objeto === "estrela" ? Math.min(1, k * 2.5) : 0} />) : temReceita(c.lugar) ? <MundoReceita lugar={c.lugar!} modo="rico" tecnica={estilo} hora={c.hora} est={c.estacao} t={t} /> : <Mundo3DVivo c={c} t={t} tema={tema} />}
             {extra}
             {atores.map((a, idx) => {
               const fala = falante(a.i);
               return <Boneco key={idx} per={P(a.i)} x={a.x} z={a.z} rumo={a.rumo} acao={a.acao} t={t + idx * 0.37} fala={0} escala={1}
                 pose={{ boca: fala ? b.boca : "fecha", silaba: b.silaba, ouvindo: !fala && c.tipo === "dialogo", semente: idx * 3 + quem.length,
-                  vel: c.tipo === "lugar" ? (5 * fps) / Math.max(1, dur) : c.tipo === "linhaDoTempo" ? (9 * fps) / Math.max(1, dur) : c.tipo === "acao" && (a.acao === "anda" || a.acao === "corre") ? (4.4 * fps) / Math.max(1, dur) : undefined }} />;
+                  vel: c.tipo === "lugar" ? (5 * fps) / Math.max(1, dur) : c.tipo === "linhaDoTempo" ? (9 * fps) / Math.max(1, dur) : c.tipo === "acao" && (a.acao === "anda" || a.acao === "corre") ? (4.4 * fps) / Math.max(1, dur) : velTipo(c, idx, dur, fps) }} />;
             })}
             {pele.pos && <Pos largura={width} altura={height} op={{ ...pele.pos, foco, bloom: c.hora === "noite" || c.hora === "anoitecer" || c.lugar === "espaco" || c.lugar === "estacao" ? (tema.luzReal ? 0.3 : 0.45) : pele.pos.bloom, limiar: 1.6, envProprio: luzReal, tom: tema.luzReal ? "neutro" : "aces", cor: tema.luzReal ? { sat: 1.12, contraste: 1.06 } : undefined, exposicao: tema.luzReal ? (luzReal ? 0.78 : 1.0) : pele.pos.exposicao }} />}
           </EstiloCtx.Provider>

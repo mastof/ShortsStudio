@@ -20,6 +20,12 @@
     "checkJs": false
   },
   "exclude": [
-    "remotion.config.ts"
+    "remotion.config.ts",
+    "node_modules",
+    "build",
+    "build-*",
+    "conferencia",
+    "ferramentas",
+    "public"
   ]
 }

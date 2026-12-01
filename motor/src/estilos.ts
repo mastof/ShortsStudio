@@ -1,6 +1,7 @@
 // As três peles do motor. Cada uma decide material, luz, céu, contorno, entrada das peças e tipografia;
 // os tipos de cena e o kit de mundo são os mesmos para as três.
 import type { Estilo, Lugar } from "./tipos";
+import { ambienteReceita } from "./lugaresCatalogo";
 
 export type Pele = {
   nome: string;
@@ -88,7 +89,7 @@ const BASE: Record<Lugar, Ambiente> = {
 /** Ambiente do lugar na hora pedida (tarde = dourado, noite = azul com luz de lua). */
 export function ambiente(lugar: Lugar = "campo", hora0: "manha" | "dia" | "tarde" | "anoitecer" | "noite" = "dia", estilo: Estilo = "3d"): Ambiente {
   const hora = hora0 === "manha" ? "dia" : hora0 === "anoitecer" ? "tarde" : hora0;
-  const a = { ...BASE[lugar] || BASE.campo };
+  const a = { ...(BASE[lugar] || ambienteReceita(lugar) || BASE.campo) }; // lugares novos: receita (lugaresCatalogo.ts)
   if (hora === "tarde" && lugar !== "espaco") Object.assign(a, { ceu: ["#ff9f6b", "#ffe1a8"], luz: "#ffd39a", sol: 1.1, neblina: "#ffd9b0" });
   if (hora === "noite" && lugar !== "espaco") Object.assign(a, { ceu: ["#0f1b45", "#3b3f7a"], luz: "#b9c8ff", sol: 0.55, neblina: "#232a5a" });
   if (estilo === "papel") {

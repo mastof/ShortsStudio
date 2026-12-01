@@ -7,10 +7,14 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Cena, Personagem, Palavra, Objeto, Lugar } from "./tipos";
 import { lerp } from "./tempo";
+import { RECEITAS } from "./lugaresCatalogo";
+import { temObjetoCat } from "./objetosCatalogo";
+import { ObjetoRCat } from "./objetosDesenho";
 import { bocaEm } from "./recorteBoneco";
 import { BonecoChapado } from "./recorteChapado";
 import { NeveCaindo, FolhasCaindo, coresDe, type Hora, type Estacao } from "./recorteCenario";
 import { MundoLowPoly, projetar, ehInterior, ALT_BONECO, type Cam3, type V3 } from "./recorte3d";
+import { arranjoTipo, camTipo, atrasoObjetos, UNID_RECORTE } from "./tiposCenaCatalogo";
 
 const TINTA = "#141414";
 const SOMBRA = "drop-shadow(5px 6px 0 rgba(0,0,0,.22))";
@@ -33,7 +37,7 @@ const ObjetoR: React.FC<{ qual?: Objeto; x: number; y: number; s?: number }> = (
       case "computador": return <g><rect x={-90} y={-70} width={180} height={110} fill="#2b2d42" stroke={TINTA} strokeWidth={6} /><rect x={-78} y={-58} width={156} height={86} fill="#5ec8ff" /><rect x={-15} y={40} width={30} height={30} fill="#8d99ae" /><rect x={-55} y={68} width={110} height={14} fill="#8d99ae" /></g>;
       case "telefone": return <g><rect x={-45} y={-90} width={90} height={180} rx={14} fill="#2b2d42" stroke={TINTA} strokeWidth={6} /><rect x={-35} y={-72} width={70} height={135} fill="#8ecae6" /></g>;
       case "comida": return <g><path d="M-80 -10 Q0 -100 80 -10 Z" fill="#e9a35c" stroke={TINTA} strokeWidth={6} /><rect x={-85} y={-10} width={170} height={20} fill="#7bc950" /><rect x={-80} y={10} width={160} height={26} fill="#6b3e26" /><rect x={-80} y={36} width={160} height={24} rx={10} fill="#e9a35c" stroke={TINTA} strokeWidth={5} /></g>;
-      default: return <circle r={60} fill="#ffd23f" stroke={TINTA} strokeWidth={6} />;
+      default: return temObjetoCat(qual) ? <ObjetoRCat id={qual} tinta={TINTA} /> : <circle r={60} fill="#ffd23f" stroke={TINTA} strokeWidth={6} />;
     }
   })();
   return <g transform={`translate(${x},${y}) scale(${s})`} style={{ filter: SOMBRA }}>{forma}</g>;
@@ -43,7 +47,7 @@ const ObjetoR: React.FC<{ qual?: Objeto; x: number; y: number; s?: number }> = (
 
 // ---------------------------------------------------------------- tomadas 3D
 // Atores ficam no mundo em metros (x de -1.6 a 1.6, z perto de 0). Cabeça no centro a ~0.9 m.
-type Ator = { i: number; x: number; z: number; acao: string; dir: 1 | -1 };
+type Ator = { i: number; x: number; z: number; acao: string; dir: 1 | -1; costas?: boolean };
 type Tomada = Cam3 & { ots?: number; desf: number; tipo: "geral" | "medio" | "close" | "ombro" | "seguir" | "baixo" };
 const CAB = ALT_BONECO * 0.7;
 const media = (as: Ator[]) => as.reduce((m, a) => m + a.x, 0) / Math.max(1, as.length);
@@ -71,7 +75,7 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
   const falante = (i: number) => (c.fala ? quem[i] === c.fala : i === 0);
   const v = Math.floor(Math.abs(c.ini * 7.31 + c.tipo.length * 3)) % 3;
   const lugar = (c.lugar || "campo") as Lugar;
-  const hora = (c.hora || "dia") as Hora;
+  const hora = (RECEITAS[c.lugar || ""]?.hora || c.hora || "dia") as Hora; // lugar-receita pode fixar a hora (rua à noite)
   const est = (c.estacao || "verao") as Estacao;
   const int = ehInterior(lugar);
   // deslocamento CONTÍNUO (a 30 q/s): na referência o boneco desliza liso e a câmera acompanha sem tranco;
@@ -88,7 +92,12 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
   const obj = (qual: Objeto | undefined, p: V3, tam: number, key: number | string) => extras.push({ p, tam, no: (x, y, s) => <ObjetoR key={key} qual={qual} x={x} y={y} s={s} /> });
   const A = (i: number, x: number, acao: string, dir: 1 | -1 = 1, z = 0) => { if (P(i)) atores.push({ i, x, z, acao, dir }); };
   let bancada: V3 | null = null;
-  switch (c.tipo) {
+  // tipos novos (tiposCenaCatalogo.ts): atores e objetos vêm da ficha, nas unidades do recorte
+  const arrT = arranjoTipo(c, kSuave, quem.length, (id) => quem.indexOf(id)); const U = UNID_RECORTE;
+  if (arrT) { const atr = atrasoObjetos(c, dur);
+    arrT.atores.forEach((a) => { if (P(a.i)) atores.push({ i: a.i, x: a.x * U.esc, z: a.z * U.esc, acao: a.acao, dir: Math.sin(a.rumo) < -0.1 ? -1 : 1, costas: Math.cos(a.rumo) < -0.5 }); });
+    arrT.objetos.forEach((o) => obj(o.qual, [o.x * U.esc + chega(o.atraso || atr[+o.chave.slice(1)] || 3), o.pedestal ? 0.85 : 1.05 + o.y * U.yObj, o.z * U.esc], 0.9 * o.escala, o.chave)); }
+  else switch (c.tipo) {
     case "objeto": obj(c.objeto, [0.75 + chega(4), 1.05, 0.25], 0.5, "o"); A(0, -0.55, c.acao || "aponta"); break;
     case "numero": { const n = Math.max(1, Math.min(9, parseInt(String(c.numero || "").replace(/\D/g, "")) || 5)); for (let i = 0; i < n; i++) obj(c.objeto || "moeda", [-1.15 + (i % 5) * 0.42 + chega(4 + i * 2), 1.25 - Math.floor(i / 5) * 0.42, 0.3], 0.3, i); A(0, 1.15, c.acao || "comemora", -1); break; }
     case "lista": (c.itens || ["", "", ""]).slice(0, 3).forEach((_, i) => obj(c.objeto || "livro", [-0.15 + i * 0.6 + chega(Math.round(dur * i / 3)), 1.0, 0.2], 0.4, i)); A(0, -1.05, "aponta"); break;
@@ -126,7 +135,8 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
   }
   const n = Math.max(1, Math.min(lista.length, Math.round(durS / 1.9)));
   const idxT = Math.min(n - 1, Math.floor(kSuave * n));
-  const cam = lista[idxT](Math.min(1, kSuave * n - idxT)); // movimento linear, sem parar (a câmera da referência nunca fica parada)
+  const camT = camTipo(c, kSuave, frameReal, atores.map((a) => ({ x: a.x, z: a.z })), UNID_RECORTE);
+  const cam: Tomada = camT ? { pos: camT.pos, alvo: camT.alvo, fov: camT.fov, roll: camT.roll, desf: camT.plano === "close" ? 3 : camT.plano === "medio" ? 1.4 : 0, tipo: camT.plano } : lista[idxT](Math.min(1, kSuave * n - idxT)); // movimento linear, sem parar (a câmera da referência nunca fica parada)
   const tremor = c.tipo === "virada" && frameReal < 12 ? ((frame / 2) % 2 ? 0.04 : -0.04) : 0;
   if (tremor) cam.pos = [cam.pos[0] + tremor, cam.pos[1], cam.pos[2]];
 
@@ -148,7 +158,7 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
     // quem não está na tomada de ombro olha para a câmera nos closes (como na referência) e para o outro no médio
     const olhar = cam.tipo === "close" || cam.tipo === "baixo" ? 0 : a.dir === 1 ? 0.6 : -0.6;
     itens.push({ d: pr.d, frente: ots, no: <g key={"a" + idx}>
-      <BonecoChapado per={P(a.i)} x={pr.x} y={pr.y} s={s} desfoque={ots ? 4 : pr.d > 4.5 && cam.desf >= 3 ? 2 : 0} tom={noite ? (int ? 0.92 : 0.8) : undefined} pose={{ acao: ots ? "parado" : a.acao, t: t + idx * 0.37, boca: b.boca, silaba: b.silaba, olhar, dir: a.dir, perfil: anda && !ots, costas: ots, ouvindo: ouvindo || ots, semente: idx * 3 + quem.length, olharCamera: !anda }} />
+      <BonecoChapado per={P(a.i)} x={pr.x} y={pr.y} s={s} desfoque={ots ? 4 : pr.d > 4.5 && cam.desf >= 3 ? 2 : 0} tom={noite ? (int ? 0.92 : 0.8) : undefined} pose={{ acao: ots ? "parado" : a.acao, t: t + idx * 0.37, boca: b.boca, silaba: b.silaba, olhar, dir: a.dir, perfil: anda && !ots, costas: ots || !!a.costas, ouvindo: ouvindo || ots, semente: idx * 3 + quem.length, olharCamera: !anda }} />
     </g> });
   });
   extras.forEach((e, i) => { const pr = projetar(cam, W, H, e.p); itens.push({ d: pr.d, frente: false, no: e.no(pr.x, pr.y, (e.tam * pr.pxm) / 200) }); void i; });
@@ -183,7 +193,7 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
       {neveCai && <NeveCaindo t={t} />}
       {est === "outono" && !int && lugar !== "cidade" && lugar !== "espaco" && <FolhasCaindo t={t} />}
       {acabamento}
-      {rotulo ?? (c.texto ? null : letreiros)}
+      {arrT ? null : rotulo ?? (c.texto ? null : letreiros)}
       {c.tipo === "virada" && <AbsoluteFill style={{ background: "#fff", opacity: frameReal < 4 ? 0.8 : 0 }} />}
     </AbsoluteFill>
   );

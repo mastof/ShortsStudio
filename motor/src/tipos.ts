@@ -55,6 +55,7 @@ export type Cena = {
   a?: Lado;
   b?: Lado;
   anos?: string[]; // linha do tempo (até 4)
+  autor?: string; // quem disse a frase (tipo "citacao")
 };
 
 export type Palavra = { w: string; s: number; e: number };

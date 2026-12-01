@@ -120,6 +120,426 @@
    "nome": "comida",
    "dica": "",
    "pronto": "*"
+  },
+  {
+   "id": "martelo",
+   "nome": "martelo",
+   "dica": "ferramenta; trabalho, conserto, construir",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "chave"
+  },
+  {
+   "id": "lupa",
+   "nome": "lupa",
+   "dica": "investigar, procurar, detalhe",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "lampada"
+  },
+  {
+   "id": "garrafa",
+   "nome": "garrafa",
+   "dica": "bebida, mensagem na garrafa",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "xicara",
+   "nome": "xícara",
+   "dica": "café, manhã, pausa",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "pizza",
+   "nome": "pizza (fatia)",
+   "dica": "comida, festa, fome",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "maca",
+   "nome": "maçã",
+   "dica": "fruta, saúde, escola",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "ovo",
+   "nome": "ovo",
+   "dica": "começo, nascimento, cozinha",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "peixe",
+   "nome": "peixe",
+   "dica": "mar, rio, pesca, animal",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "aviao",
+   "nome": "avião",
+   "dica": "viagem, voo, aeroporto",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "foguete"
+  },
+  {
+   "id": "mapa",
+   "nome": "mapa do tesouro",
+   "dica": "viagem, aventura, caminho",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "livro"
+  },
+  {
+   "id": "bussola",
+   "nome": "bússola",
+   "dica": "direção, rumo, exploração",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "relogio"
+  },
+  {
+   "id": "vela",
+   "nome": "vela acesa",
+   "dica": "luz no escuro, mistério, aniversário",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "lampada"
+  },
+  {
+   "id": "espada",
+   "nome": "espada",
+   "dica": "luta, cavaleiro, coragem",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "chave"
+  },
+  {
+   "id": "escudo",
+   "nome": "escudo",
+   "dica": "defesa, proteção, segurança",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "trofeu"
+  },
+  {
+   "id": "coroa",
+   "nome": "coroa",
+   "dica": "rei, rainha, poder, vencedor",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "trofeu"
+  },
+  {
+   "id": "dinheiro",
+   "nome": "dinheiro (notas)",
+   "dica": "salário, preço, economia",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "moeda"
+  },
+  {
+   "id": "carta",
+   "nome": "carta (envelope)",
+   "dica": "mensagem, notícia, convite",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "livro"
+  },
+  {
+   "id": "camera",
+   "nome": "câmera fotográfica",
+   "dica": "foto, lembrança, registrar",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "telefone"
+  },
+  {
+   "id": "televisao",
+   "nome": "televisão antiga",
+   "dica": "notícia, programa, anos 80",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "computador"
+  },
+  {
+   "id": "dado",
+   "nome": "dado",
+   "dica": "sorte, acaso, jogo",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "presente"
+  },
+  {
+   "id": "cadeado",
+   "nome": "cadeado",
+   "dica": "segredo, segurança, trancado",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "chave"
+  },
+  {
+   "id": "guarda_chuva",
+   "nome": "guarda-chuva",
+   "dica": "chuva, proteção, prevenção",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "bandeira"
+  },
+  {
+   "id": "atomo",
+   "nome": "átomo",
+   "dica": "ciência, física, energia",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "planeta"
+  },
+  {
+   "id": "pilula",
+   "nome": "pílula (remédio)",
+   "dica": "remédio, saúde, doença",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "coracao"
+  },
+  {
+   "id": "raio",
+   "nome": "raio",
+   "dica": "energia, eletricidade, rapidez, tempestade",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "estrela"
+  },
+  {
+   "id": "fogo",
+   "nome": "fogueira",
+   "dica": "fogo, calor, perigo, acampamento",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "estrela"
+  },
+  {
+   "id": "vacina",
+   "nome": "vacina (seringa)",
+   "dica": "saúde, médico, ciência",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "coracao"
+  },
+  {
+   "id": "dente",
+   "nome": "dente",
+   "dica": "dentista, sorriso, saúde",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "coracao"
   }
  ]
 }

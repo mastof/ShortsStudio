@@ -3,7 +3,14 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate
 import { CenaView, Letreiros, Acabamento } from "./cenas";
 import { CenaRecorte } from "./recorte";
 import { CenaView3D } from "./cena3d";
-import type { Plano } from "./tipos";
+import { EnvelopeTipo } from "./tiposCenaVisual";
+import type { Plano, Cena } from "./tipos";
+
+/** A cena desenhada pela técnica do plano (o EnvelopeTipo põe por cima o filtro e o letreiro dos tipos novos). */
+export const cenaDaTecnica = (p: Plano, c: Cena, dur: number) => p.estilo === "recorte"
+  ? <CenaRecorte c={c} personagens={p.personagens} palavras={p.palavras} dur={dur} letreiros={<Letreiros c={c} estilo="recorte" dur={dur} />} acabamento={<Acabamento estilo="recorte" />} />
+  : p.estilo === "3d" || p.estilo === "blocos" || p.estilo === "palito" || p.estilo === "cartao" ? <CenaView3D c={c} personagens={p.personagens} palavras={p.palavras} dur={dur} estilo={p.estilo} />
+  : <CenaView c={c} estilo={p.estilo} personagens={p.personagens} palavras={p.palavras} dur={dur} />;
 
 // Troca de cena: papel vira a página (entra da direita com sombra); 3D e híbrido entram num chicote borrado.
 const Troca: React.FC<{ estilo: Plano["estilo"]; children: React.ReactNode }> = ({ estilo, children }) => {
@@ -25,10 +32,7 @@ export const Video: React.FC<Plano> = (p) => {
         const dur = Math.max(1, Math.round((i + 1 < p.cenas.length ? p.cenas[i + 1].ini : Math.max(c.fim, p.duracao)) * fps) - from);
         return (
           <Sequence key={i} from={from} durationInFrames={dur} premountFor={fps}>
-            <Troca estilo={p.estilo}>{p.estilo === "recorte"
-              ? <CenaRecorte c={c} personagens={p.personagens} palavras={p.palavras} dur={dur} letreiros={<Letreiros c={c} estilo="recorte" dur={dur} />} acabamento={<Acabamento estilo="recorte" />} />
-              : p.estilo === "3d" || p.estilo === "blocos" || p.estilo === "palito" || p.estilo === "cartao" ? <CenaView3D c={c} personagens={p.personagens} palavras={p.palavras} dur={dur} estilo={p.estilo} />
-              : <CenaView c={c} estilo={p.estilo} personagens={p.personagens} palavras={p.palavras} dur={dur} />}</Troca>
+            <Troca estilo={p.estilo}><EnvelopeTipo c={c} estilo={p.estilo} dur={dur} render={(cc) => cenaDaTecnica(p, cc, dur)} /></Troca>
           </Sequence>
         );
       })}

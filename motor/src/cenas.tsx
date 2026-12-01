@@ -14,12 +14,14 @@ import { Pos } from "./pos";
 import { cameraCena, type Cam } from "./camera";
 import { MundoPapel, LentePapel, plataformaPapelao } from "./papelMundo";
 import { luzDe } from "./papelCatalogo";
+import { MundoReceita, temReceita } from "./lugaresMontador";
 import { Ator, type CamInfo } from "./personagem";
 import { ambiente, PELES, misturar } from "./estilos";
 import { entrada, lerp, aleatorio } from "./tempo";
 import type { Cena, Estilo, Personagem, Palavra, Objeto } from "./tipos";
+import { arranjoTipo, camTipo, defTipo, atrasoObjetos, UNID_CARTAO } from "./tiposCenaCatalogo";
 
-const FONTES = { Fredoka: fredoka("normal", { weights: ["600", "700"] }).fontFamily, LilitaOne: lilita().fontFamily, Bricolage: bricolage("normal", { weights: ["800"] }).fontFamily };
+export const FONTES = { Fredoka: fredoka("normal", { weights: ["600", "700"] }).fontFamily, LilitaOne: lilita().fontFamily, Bricolage: bricolage("normal", { weights: ["800"] }).fontFamily };
 
 // câmera: camera.ts (variações por tipo de cena, entrada com energia, câmera na mão, inclinação)
 
@@ -213,11 +215,18 @@ const Arranjo: React.FC<{ c: Cena; per: Record<string, Personagem>; palavras: Pa
     case "acao": { const corre = (c.acao || "corre") === "corre" || c.acao === "anda"; return ator(0, 0, 0.3, corre ? Math.PI / 2 : 0, c.acao || "corre", corre ? lerp(-2.2, 2.2, k) : 0); }
     case "final": return <>{ator(0, 0, 0, 0, "acena")}{quem[1] && ator(1, 1.0, -0.6, -0.3, "acena")}</>;
   }
+  // tipos novos (tiposCenaCatalogo.ts): quem aparece e onde vem da ficha
+  const arr = arranjoTipo(c, k, quem.length, (id) => quem.indexOf(id));
+  if (arr) { const atrasos = atrasoObjetos(c, dur); return <>
+    {arr.atores.map((a, j) => <Ator key={"t" + j} per={P(a.i)} x={a.x} z={a.z} rumo={a.rumo} acao={a.acao} falando={fala(a.i)} palavras={palavras} t0={c.ini} cam={cam} />)}
+    {arr.objetos.map((o, j) => { const at = o.atraso || atrasos[+o.chave.slice(1)] || 3; const filho = <group scale={o.escala}><ObjetoDestaque qual={o.qual} giro={giroObj + j} /></group>;
+      return o.pedestal ? <Pedestal key={o.chave} x={o.x} z={o.z} cor={o.pedestal} atraso={at}>{filho}</Pedestal> : <Peca key={o.chave} x={o.x} y={1.25 + o.y + Math.sin(frame / 12) * 0.08} z={o.z} atraso={at}>{filho}</Peca>; })}
+  </>; }
   return null;
 };
 
 // ---------------------------------------------------------------- letreiros (por cima do 3D)
-const Rotulo: React.FC<{ children: React.ReactNode; k: number; estilo: Estilo; tam?: number; giro?: number; style?: React.CSSProperties }> = ({ children, k, estilo, tam = 64, giro = -2, style }) => {
+export const Rotulo: React.FC<{ children: React.ReactNode; k: number; estilo: Estilo; tam?: number; giro?: number; style?: React.CSSProperties }> = ({ children, k, estilo, tam = 64, giro = -2, style }) => {
   const pele = PELES[estilo];
   const fonte = FONTES[pele.fonte];
   const s = 0.4 + Math.min(1.08, k) * 0.6;
@@ -234,6 +243,7 @@ export const Letreiros: React.FC<{ c: Cena; estilo: Estilo; dur: number }> = ({ 
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const k = (atraso = 0) => entrada(frame, fps, atraso, 170);
   const topo: React.CSSProperties = { position: "absolute", top: 230, left: 40, right: 40, textAlign: "center" };
+  if (defTipo(c.tipo)) return null; // tipos novos: o letreiro vem do EnvelopeTipo (tiposCenaVisual.tsx)
   switch (c.tipo) {
     case "gancho": case "virada": return c.texto ? <div style={topo}><Rotulo k={k(4)} estilo={estilo} tam={c.tipo === "virada" ? 92 : 76}>{c.texto}</Rotulo></div> : null;
     case "objeto": return c.texto ? <div style={{ ...topo, top: 300 }}><Rotulo k={k(8)} estilo={estilo} tam={64} giro={2}>{c.texto}</Rotulo></div> : null;
@@ -272,8 +282,10 @@ export const Acabamento: React.FC<{ estilo: Estilo; virada?: boolean }> = ({ est
 export const CenaView: React.FC<{ c: Cena; estilo: Estilo; personagens: Personagem[]; palavras: Palavra[]; dur: number; largura?: number; altura?: number }> = ({ c, estilo, personagens, palavras, dur, largura, altura }) => {
   const frame = useCurrentFrame(); const cfg = useVideoConfig(); const width = largura || cfg.width, height = altura || cfg.height;
   const k = Math.min(1, frame / Math.max(1, dur));
-  const cam0 = cameraCena(c, k, frame, dur, estilo === "papel" ? 0.7 : 1);
-  const cam = estilo === "papel" ? deCima(cam0) : cam0;
+  const arrT = arranjoTipo(c, k, (c.quem || []).length);
+  const camT = camTipo(c, k, frame, arrT ? arrT.atores : [], UNID_CARTAO);
+  const cam0 = camT || cameraCena(c, k, frame, dur, estilo === "papel" ? 0.7 : 1);
+  const cam = estilo === "papel" && !camT?.livre ? deCima(cam0) : cam0;
   const per = useMemo(() => Object.fromEntries(personagens.map((p) => [p.id, p])), [personagens]);
   const amb = ambiente(c.lugar || "campo", c.hora || "dia", estilo);
   const pele = PELES[estilo];
@@ -285,7 +297,7 @@ export const CenaView: React.FC<{ c: Cena; estilo: Estilo; personagens: Personag
         <ThreeCanvas width={width} height={height} shadows gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} camera={{ fov: cam.fov, position: cam.pos, near: 0.1, far: 200 }}>
           <EstiloCtx.Provider value={{ estilo, pele: PELES[estilo] }}>
             <Camera cam={cam} frame={frame} />
-            {estilo === "papel" ? <MundoPapel lugar={c.lugar || "campo"} luz={c.lugar === "espaco" ? "noite" : (c.hora || "dia")} estacao={c.estacao || "verao"} /> : <Mundo c={c} estilo={estilo} />}
+            {temReceita(c.lugar) ? <MundoReceita lugar={c.lugar!} modo={estilo === "papel" ? "papel" : "simples"} tecnica={estilo} hora={c.hora} est={c.estacao} t={frame / cfg.fps} /> : estilo === "papel" ? <MundoPapel lugar={c.lugar || "campo"} luz={c.lugar === "espaco" ? "noite" : (c.hora || "dia")} estacao={c.estacao || "verao"} /> : <Mundo c={c} estilo={estilo} />}
             <Arranjo c={c} per={per} palavras={palavras} cam={{ pos: cam.pos }} dur={dur} />
             {estilo === "papel" ? <LentePapel foco={[cam.alvo[0], Math.max(0.8, cam.alvo[1] - 0.2), cam.alvo[2]]} aoTint={luzDe(c.lugar === "espaco" ? "noite" : (c.hora || "dia"), c.estacao || "verao", c.lugar || "campo").aoTint} /> : pele.pos && <Pos largura={width} altura={height} op={{ ...pele.pos, foco }} />}
           </EstiloCtx.Provider>

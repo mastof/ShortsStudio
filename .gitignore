@@ -24,3 +24,7 @@ motor/build/
 motor/conferencia/
 motor/build-*/
 motor/public/*.wav
+
+# Ferramenta das árvores (tree.js): o código vai pro git, as dependências não
+!motor/ferramentas/
+motor/ferramentas/arvores/node_modules/

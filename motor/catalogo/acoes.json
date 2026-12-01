@@ -78,6 +78,265 @@
    "nome": "Cochila",
    "dica": "",
    "pronto": "*"
+  },
+  {
+   "id": "danca",
+   "nome": "Dança",
+   "dica": "festa, música, alegria",
+   "pronto": "*",
+   "parecido": "comemora"
+  },
+  {
+   "id": "chora",
+   "nome": "Chora",
+   "dica": "mãos nos olhos, lágrimas",
+   "pronto": "*",
+   "parecido": "triste"
+  },
+  {
+   "id": "grita",
+   "nome": "Grita",
+   "dica": "boca aberta, raiva ou chamado",
+   "pronto": "*",
+   "parecido": "surpreso"
+  },
+  {
+   "id": "palmas",
+   "nome": "Bate palmas",
+   "dica": "aplaude, parabeniza",
+   "pronto": "*",
+   "parecido": "comemora"
+  },
+  {
+   "id": "digita",
+   "nome": "Digita",
+   "dica": "no computador ou celular",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "le",
+   "nome": "Lê",
+   "dica": "livro, carta, estudo",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "bebe",
+   "nome": "Bebe",
+   "dica": "água, café, poção",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "telefona",
+   "nome": "Telefona",
+   "dica": "fala ao telefone",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "abraca",
+   "nome": "Abraça",
+   "dica": "braços abertos de carinho",
+   "pronto": "*",
+   "parecido": "acena"
+  },
+  {
+   "id": "reverencia",
+   "nome": "Reverência",
+   "dica": "se curva, agradece",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "acena"
+  },
+  {
+   "id": "espreguica",
+   "nome": "Espreguiça",
+   "dica": "acorda, estica os braços",
+   "pronto": "*",
+   "parecido": "cochila"
+  },
+  {
+   "id": "boceja",
+   "nome": "Boceja",
+   "dica": "sono, tédio",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "cochila"
+  },
+  {
+   "id": "coca",
+   "nome": "Coça a cabeça",
+   "dica": "dúvida, confusão",
+   "pronto": "*",
+   "parecido": "pensa"
+  },
+  {
+   "id": "cruza",
+   "nome": "Cruza os braços",
+   "dica": "emburrado, impaciente",
+   "pronto": [
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "cintura",
+   "nome": "Mãos na cintura",
+   "dica": "confiante, mandão",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "ombros",
+   "nome": "Dá de ombros",
+   "dica": "sei lá, tanto faz",
+   "pronto": "*",
+   "parecido": "pensa"
+  },
+  {
+   "id": "nega",
+   "nome": "Nega com a cabeça",
+   "dica": "não, discorda",
+   "pronto": "*",
+   "parecido": "triste"
+  },
+  {
+   "id": "concorda",
+   "nome": "Concorda",
+   "dica": "sim com a cabeça",
+   "pronto": "*",
+   "parecido": "ri"
+  },
+  {
+   "id": "silencio",
+   "nome": "Faz silêncio",
+   "dica": "psiu, segredo",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "aponta"
+  },
+  {
+   "id": "continencia",
+   "nome": "Bate continência",
+   "dica": "soldado, respeito",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "acena"
+  },
+  {
+   "id": "chuta",
+   "nome": "Chuta",
+   "dica": "bola, porta",
+   "pronto": [
+    "3d",
+    "blocos",
+    "recorte"
+   ],
+   "parecido": "corre"
+  },
+  {
+   "id": "luta",
+   "nome": "Luta",
+   "dica": "guarda e socos",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito",
+    "cartao",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "conjura"
+  },
+  {
+   "id": "ora",
+   "nome": "Ora",
+   "dica": "mãos juntas, olhos fechados",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "treme",
+   "nome": "Treme de medo",
+   "dica": "susto, pavor",
+   "pronto": "*",
+   "parecido": "surpreso"
+  },
+  {
+   "id": "empurra",
+   "nome": "Empurra",
+   "dica": "força algo à frente",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "aponta"
   }
  ]
 }

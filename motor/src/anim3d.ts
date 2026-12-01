@@ -4,6 +4,7 @@
 // gestos enquanto fala, tiques parado, quem ouve reage, cabeça que pula na sílaba, andar, corrida, pulos,
 // expressões e o movimento secundário (chapéu/cabelo que chegam atrasados).
 import type { Boca } from "./recorteBoneco";
+import { poseAcao } from "./acoesCatalogo";
 
 /** Braço: a = abre para o lado, f = levanta para a frente, c = dobra o cotovelo para a frente (radianos). */
 export type Br = { a: number; f: number; c: number };
@@ -71,9 +72,12 @@ export type EntradaPose = {
 export function poseBoneco(e: EntradaPose): Pose {
   const { acao, t, semente: sem } = e;
   const fala = e.fala ?? 0, rig = e.rigidez ?? 0, andarJeito = e.andar || "normal";
-  const boca: Boca = e.boca ?? (fala > 0.1 ? (Math.floor(t * 8) % 2 ? "A" : "E") : "fecha");
+  // ação do catálogo neutro (acoesCatalogo.ts): só entra quando a ação não é uma das escritas aqui
+  const N = poseAcao(acao, t);
+  let boca: Boca = e.boca ?? (fala > 0.1 || N?.def.falaSozinho ? (Math.floor(t * 8) % 2 ? "A" : "E") : "fecha");
   const silaba = e.silaba ?? Math.floor(t * 6);
   const falando = boca !== "fecha";
+  if (N?.def.boca && boca === "fecha") boca = N.def.boca;
   const ouvindo = !!e.ouvindo;
   const parado = acao === "parado" || acao === "fala";
 
@@ -87,14 +91,20 @@ export function poseBoneco(e: EntradaPose): Pose {
   if (acao === "comemora") pulo = Math.abs(Math.sin(t * 7)) * 0.16;
   if (acao === "surpreso") pulo = Math.max(0, Math.sin(Math.min(1, t * 3) * Math.PI)) * 0.12;
   if (acao === "ri") pulo = Math.abs(Math.sin(t * 16)) * 0.025;
-  const incl = (anda ? (acao === "corre" ? 0.2 : andarJeito === "cansado" ? 0.12 : 0.05) : acao === "triste" ? 0.08 : acao === "bravo" ? 0.1 : 0) * (1 - rig * 0.6);
-  const quadril = (anda ? Math.sin(fase) * 0.07 : acao === "ri" ? Math.sin(t * 16) * 0.04 : 0) * (1 - rig * 0.7);
+  const incl = N ? N.incl : (anda ? (acao === "corre" ? 0.2 : andarJeito === "cansado" ? 0.12 : 0.05) : acao === "triste" ? 0.08 : acao === "bravo" ? 0.1 : 0) * (1 - rig * 0.6);
+  const quadril = N ? N.lado : (anda ? Math.sin(fase) * 0.07 : acao === "ri" ? Math.sin(t * 16) * 0.04 : 0) * (1 - rig * 0.7);
   let pE = 0, pD = 0, jE = 0, jD = 0;
+  if (N) {
+    // agachar: coxa para a frente e joelho dobrando o dobro deixam o pé debaixo do quadril; o corpo desce junto
+    const ag = N.agacha * 1.1;
+    pE = N.pE.a + ag; jE = N.pE.j + ag * 2; pD = N.pD.a + ag; jD = N.pD.j + ag * 2;
+    pulo = N.pulo * 2 - 0.62 * (1 - Math.cos(ag));
+  }
   if (anda) { pE = Math.sin(fase) * amp; pD = -pE; const kj = 0.9 * (1 - rig * 0.85); jE = Math.max(0, -Math.sin(fase)) * kj; jD = Math.max(0, Math.sin(fase)) * kj; }
 
   // ---------- braços
   const ciclo = 0.9, cicloT = 2.1;
-  let bracos = bracosDaAcao(acao, t, fase);
+  let bracos = bracosDaAcao(acao, t, fase) ?? (N ? [N.bE, N.bD] as Par : null);
   let tique = "nada";
   if (!bracos) {
     if (falando || (parado && fala > 0.05)) {
@@ -120,15 +130,16 @@ export function poseBoneco(e: EntradaPose): Pose {
   if (acao === "ri") cab.x = -0.2 + Math.sin(t * 16) * 0.04;
   if (acao === "cochila") cab.x = 0.34 + Math.sin(t * 1.2) * 0.05;
   if (acao === "bravo") cab.x = 0.08;
+  if (N) { cab.x += N.cab.x; cab.y += N.cab.y; cab.z += N.cab.z; }
   const resp = Math.sin(t * 2.2) * 0.014;
-  const pisca = ((t * 0.6 + 0.37 + sem * 0.13) % 2.9) < 0.12 || acao === "cochila";
+  const pisca = ((t * 0.6 + 0.37 + sem * 0.13) % 2.9) < 0.12 || acao === "cochila" || !!N?.def.olhosFechados;
   const reage: Expr | null = ouvindo && parado ? (["neutro", "feliz", "neutro", "pensa", "feliz", "surpreso"] as const)[Math.floor((t + sem) / 1.4) % 6] : null;
-  const expr: Expr = reage ?? (acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "ri" || acao === "comemora" || acao === "acena" ? "feliz" : acao === "pensa" ? "pensa" : acao === "bravo" ? "bravo" : "neutro");
+  const expr: Expr = reage ?? (acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "ri" || acao === "comemora" || acao === "acena" ? "feliz" : acao === "pensa" ? "pensa" : acao === "bravo" ? "bravo" : N?.def.expr ?? "neutro");
   const enfase = falando && Math.floor((t + sem) / ciclo) % 3 === 1;
   const brow: [number, number] = expr === "triste" ? [-0.35, 0.35] : expr === "surpreso" ? [0.15, -0.15] : expr === "pensa" ? [0.3, 0.05] : expr === "bravo" ? [0.45, -0.45] : [0.05, -0.05];
-  const alegre = acao === "ri" || acao === "comemora" || reage === "feliz";
+  const alegre = acao === "ri" || acao === "comemora" || reage === "feliz" || (!!N && expr === "feliz");
   const olhar = { x: tique === "olha" ? Math.sin(t * 2.2) : 0, y: expr === "pensa" ? 0.8 : expr === "triste" ? -0.6 : 0 };
-  const raiva = expr === "bravo" ? 0.8 + Math.sin(t * 8) * 0.2 : 0;
+  const raiva = expr === "bravo" ? (0.8 + Math.sin(t * 8) * 0.2) * (N ? 0.45 : 1) : 0;
   const atraso = anda ? Math.sin(fase - 0.8) * 0.22 : falando ? Math.sin(t * 9) * 0.06 : acao === "pula" || acao === "comemora" ? Math.sin(t * 7 - 0.8) * 0.25 : 0;
 
   return {

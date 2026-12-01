@@ -15,6 +15,7 @@ import React, { useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { loadFont } from "@remotion/google-fonts/LilitaOne";
+import { ACOES_NOVAS, ehAcaoNova } from "./acoesCatalogo";
 
 const { fontFamily } = loadFont();
 const TINTA = "#1b1430";
@@ -92,7 +93,9 @@ const pop = (d: number, dur = 0.28) => { const k = d / dur; return k >= 1 ? 1 : 
 const estica = (d: number): [number, number] => { const k = Math.min(1, d / 0.35), w = Math.sin(k * Math.PI * 2.2) * (1 - k) * 0.25; return [1 + w, 1 - w]; };
 const ciclo = (t: number, per: number, fase = 0) => ((((t + fase * per) % per) + per) % per) / per;
 
-export const Reacao3D: React.FC<{ acao: string; expr: string; t: number; desde: number; ouvindo: boolean }> = ({ acao, expr, t, desde, ouvindo }) => {
+export const Reacao3D: React.FC<{ acao: string; expr: string; t: number; desde: number; ouvindo: boolean }> = ({ acao: acaoPedida, expr, t, desde, ouvindo }) => {
+  // ações do catálogo neutro reaproveitam o efeito de uma ação antiga (chora → nuvem e lágrimas do "triste")
+  const acao = ehAcaoNova(acaoPedida) ? ACOES_NOVAS[acaoPedida].reacao || acaoPedida : acaoPedida;
   const s = pop(desde), [ex, ey] = estica(desde);
   let painel: React.ReactNode = null, rosto: React.ReactNode = null;
 

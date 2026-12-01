@@ -8,6 +8,7 @@ import React, { useId, useMemo } from "react";
 import { pecasDe } from "./boneco";
 import type { Personagem } from "./tipos";
 import type { Boca } from "./recorteBoneco";
+import { poseAcao, bracoNaTela, frente2DNaTela } from "./acoesCatalogo";
 
 export type PoseChapada = { acao: string; t: number; boca: Boca; silaba: number; olhar: number; dir: 1 | -1; perfil: boolean; costas?: boolean; ouvindo?: boolean; semente?: number; olharCamera?: boolean };
 
@@ -56,15 +57,23 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   const falando = boca !== "fecha";
   const gesto = acao === "parado" && falando ? GESTOS[(Math.floor((t + sem) / 2.1) + sem) % GESTOS.length] : null;
   const br = bracos(acao, t, fase, gesto);
+  // ação do catálogo neutro (acoesCatalogo.ts): o braço 3D projetado vira o ângulo da peça única; o tempo anda em
+  // degraus de 1/8 s (como o resto do recorte, a pose segura e troca no estalo)
+  const N = poseAcao(acao, Math.floor(t * 8) / 8);
+  const NB = N ? ([N.bE, N.bD] as const).map((b, l) => (!perfil && frente2DNaTela(N, l as 0 | 1)) || bracoNaTela(b, l ? 1 : -1, perfil ? "lado" : costas ? "costas" : "frente")) : null;
+  if (N?.def.maoAberta) br.aberta = [N.def.maoAberta[0], N.def.maoAberta[1]];
   const expr = acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "bravo" ? "bravo" : acao === "pensa" ? "pensa" : acao === "ri" || acao === "comemora" || acao === "acena" ? "feliz"
+    : N?.def.expr ? N.def.expr
     : ouvindo ? (["neutro", "neutro", "desconfia", "neutro", "feliz"] as const)[Math.floor((t + sem) / 2.3) % 5] : "neutro";
   const pele = p.pele, cab = p.cabelo.cor, estilo = p.cabelo.estilo;
   const peleSombra = escuro(pele, 0.86);
   const alt = p.altura || 1;
   // corpo quase parado: só o passo do andar e o pulo de comemorar mexem
-  const bob = anda ? [0, -5, 0, -5][fase] * (acao === "corre" ? 1.6 : 1) : acao === "comemora" || acao === "pula" ? -(Math.floor(t * 6) % 2) * 22 : 0;
-  const inclina = falando ? [0, -2, 2, 0, -3, 1][Math.floor((t + sem) / 2.1) % 6] : expr === "triste" ? 4 : expr === "pensa" ? -4 : 0;
-  const piscar = ((t * 0.5 + (sem % 5) * 0.41) % 3.4) < 0.1 || acao === "cochila";
+  const bob = anda ? [0, -5, 0, -5][fase] * (acao === "corre" ? 1.6 : 1) : acao === "comemora" || acao === "pula" ? -(Math.floor(t * 6) % 2) * 22 : N ? -N.pulo * 420 + N.agacha * 40 : 0;
+  const inclina = N ? (-N.cab.z + N.cab.y * 0.3 + (perfil ? N.cab.x * 0.7 : 0)) * 57 : falando ? [0, -2, 2, 0, -3, 1][Math.floor((t + sem) / 2.1) % 6] : expr === "triste" ? 4 : expr === "pensa" ? -4 : 0;
+  const cabDesce = N && !perfil ? N.cab.x * 30 + N.ombros * 10 + Math.max(0, N.incl) * 80 : 0; // de frente o "abaixa a cabeça" vira descer um pouco
+  const corpoInc = N ? (N.lado + (perfil ? N.incl : 0)) * 57 : 0;
+  const piscar = ((t * 0.5 + (sem % 5) * 0.41) % 3.4) < 0.1 || acao === "cochila" || !!N?.def.olhosFechados;
   const sac = [[0, 0], [0, 0], [0.45, 0.1], [0, 0], [-0.35, -0.1], [0, 0], [0.2, 0.25], [0, 0]][Math.floor((t + sem * 0.7) / 0.85) % 8];
   const olharX = (pose.olharCamera ? 0 : pose.olhar) + sac[0], olharY = sac[1];
   const ox = perfil ? 34 : 0; // de perfil o rosto vai para o lado do movimento
@@ -91,12 +100,14 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
     const out = br.a[lado];
     let a = lado ? -out : out, bx = lado ? 62 : -62;
     if (perfil) { const sw = anda ? [24, 8, -20, -6][fase] * (acao === "corre" ? 1.5 : 1) : 4; a = lado ? -sw : sw; bx = lado ? 10 : -14; }
+    let k = 1; // comprimento (o braço encolhe quando aponta para a câmera ou dobra até o rosto)
+    if (NB) { a = NB[lado].inteiro * 57.3; k = Math.max(0.7, Math.min(1, NB[lado].kInteiro * 1.15)); }
     const cor = (perfil && lado === 0) || costas ? escuro(manga, 0.85) : manga;
     return (
       <g key={lado} transform={`translate(${bx},-160) rotate(${a})`}>
-        <rect x={-17} y={-8} width={34} height={86} rx={17} fill={cor} />
-        {tipo === "terno" && <rect x={-16} y={66} width={32} height={10} rx={4} fill="#f3f3f0" />}
-        <g transform={`translate(0,${tipo === "terno" ? 82 : 76})`}>{mao(lado, br.aberta[lado])}</g>
+        <rect x={-17} y={-8} width={34} height={86 * k} rx={17} fill={cor} />
+        {tipo === "terno" && <rect x={-16} y={66 * k} width={32} height={10} rx={4} fill="#f3f3f0" />}
+        <g transform={`translate(0,${(tipo === "terno" ? 82 : 76) * k})`}>{mao(lado, br.aberta[lado])}</g>
       </g>
     );
   };
@@ -135,7 +146,7 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   const bocaD = (() => {
     const r = "#5a1a22", ling = "#e07a86";
     const bx = ox * 0.8, by = -206;
-    const b = acao === "ri" && !falando ? "A" : boca;
+    const b = acao === "ri" && !falando ? "A" : !falando && N?.def.boca ? N.def.boca : !falando && N?.def.falaSozinho ? (["A", "E", "O", "fecha"] as const)[Math.floor(t * 7) % 4] : boca;
     switch (b) {
       case "A": return <g transform={`translate(${bx},${by})`}><ellipse rx={24} ry={20} fill={r} /><ellipse cy={9} rx={14} ry={8} fill={ling} /><rect x={-16} y={-19} width={32} height={6} rx={3} fill="#fff" /></g>;
       case "E": return <g transform={`translate(${bx},${by})`}><path d="M-28 -6 Q0 -10 28 -6 Q20 15 0 15 Q-20 15 -28 -6 Z" fill={r} /><rect x={-20} y={-8} width={40} height={7} rx={3} fill="#fff" /></g>;
@@ -166,7 +177,7 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   </g>);
   const orelha = (k: -1 | 1) => <g key={"o" + k}><ellipse cx={k * 110 + (perfil ? -ox * 0.6 : 0)} cy={-270} rx={15} ry={23} fill={pele} /><ellipse cx={k * 112 + (perfil ? -ox * 0.6 : 0)} cy={-270} rx={6} ry={12} fill={peleSombra} /></g>;
   const cabeca = (
-    <g transform={`rotate(${inclina} 0 -190)`}>
+    <g transform={`translate(0,${cabDesce}) rotate(${inclina} 0 -190)`}>
       {estilo === "longo" && !p.chapeu && <path d="M-118 -300 Q-130 -190 -104 -150 L104 -150 Q130 -190 118 -300 Z" fill={escuro(corCab, 0.88)} />}
       {(perfil ? [-1] : [-1, 1]).map((k) => orelha(k as -1 | 1))}
       <path d={CAB} fill={pele} />
@@ -202,10 +213,11 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   return (
     <g transform={`translate(${x},${y}) scale(${s * alt})`} style={desfoque || tom ? { filter: `${desfoque ? `blur(${desfoque}px)` : ""} ${tom ? `brightness(${tom})` : ""}` } : undefined}>
       <ellipse cx={0} cy={2} rx={92 * (1 + bob / 200)} ry={15} fill="rgba(30,15,5,.28)" />
-      <g transform={`translate(0,${bob}) scale(${dir},1)`}>
+      <g transform={`translate(0,${bob}) scale(${dir},1) rotate(${corpoInc})`}>
         {/* pernas curtas e sapatos */}
         {[-1, 1].map((k, i) => {
-          const ph = (fase + i * 2) % 4, dx = anda ? [18, 6, -14, -4][ph] : 0, dy = anda ? [0, 0, 0, -14][ph] : 0;
+          const ph = (fase + i * 2) % 4, pn = N ? (i ? N.pD : N.pE) : null; // perna da ação do catálogo: levanta o pé (chute)
+          const dx = anda ? [18, 6, -14, -4][ph] : pn ? Math.sin(pn.a) * (perfil ? 40 : 8) : 0, dy = anda ? [0, 0, 0, -14][ph] : pn ? -Math.max(0, 1 - Math.cos(pn.a)) * 45 : 0;
           const fx = (perfil ? k * 10 + 12 : k * 30) + dx, lx = (perfil ? k * 10 : k * 28) + dx * 0.5;
           return <g key={i}>{!longo && <rect x={lx - 19} y={-66 + dy * 0.4} width={38} height={56} rx={6} fill={escuro(p.calca, i ? 1 : 0.92)} />}
             <ellipse cx={fx + (perfil ? 8 : 0)} cy={-9 + dy} rx={perfil ? 34 : 30} ry={13} fill={p.sapato || "#2a1a10"} /></g>;
@@ -228,8 +240,9 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
           {/* sombra lateral chapada (o paletó da referência tem um lado mais escuro) */}
           <path d={longo ? "M30 -180 Q70 -110 60 -14 L96 -18 Q80 -120 62 -176 Z" : "M34 -182 Q74 -120 62 -58 L86 -62 Q84 -150 64 -178 Z"} fill="rgba(0,0,0,.09)" />
         </g>
-        {(costas ? [] : perfil ? [1] : [0, 1]).map((l) => braco(l as 0 | 1))}
+        {!N && (costas ? [] : perfil ? [1] : [0, 1]).map((l) => braco(l as 0 | 1))}
         {cabeca}
+        {!!N && (costas ? [] : perfil ? [1] : [0, 1]).map((l) => braco(l as 0 | 1))}{/* ação do catálogo: braços por cima da cabeça (mão no rosto, braços para cima) */}
       </g>
     </g>
   );

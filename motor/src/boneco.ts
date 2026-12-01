@@ -2,6 +2,7 @@
 // nada de recortar imagem gerada; cada peça (cabelo, chapéu, roupa, adereço, rosto) é desenhada aqui,
 // então o boneco fica inteiro em qualquer vista (frente, 3/4, lado, costas) e em qualquer ação.
 // Tela de desenho: 600 x 1000, sola dos pés em y = 975.
+import { poseAcao, bracoNaTela, frente2DNaTela } from "./acoesCatalogo";
 export type Vista = "frente" | "tres4" | "lado" | "costas";
 export type Expressao = "feliz" | "neutro" | "triste" | "surpreso" | "bravo" | "pensando" | "dormindo" | "rindo";
 /** Ações conhecidas pelo boneco 2D: as do catálogo (motor/catalogo/acoes.json) mais "fala". */
@@ -79,6 +80,23 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   if (acao === "ri") { bracoE = 0.5; bracoD = -0.5; cotoveloE = 1.8; cotoveloD = -1.8; cabecaInc = -0.12; }
   if (acao === "fala") { bracoD = -0.35 + Math.sin(t * 3) * 0.25; cotoveloD = -0.9; }
 
+  // ação do catálogo neutro (acoesCatalogo.ts): o braço 3D é projetado na vista do cartão (de frente o "abre"
+  // aparece, de lado o "levanta para a frente"); o corpo inclina para onde dá para ver naquela vista
+  const N = poseAcao(acao, t);
+  let kE = [1, 1], kD = [1, 1], joelhoE = 0, joelhoD = 0, cabDesce = 0, ombroSobe = 0;
+  if (N) {
+    const v = vista === "costas" ? "frente" : vista, deLado = vista === "lado" || vista === "tres4";
+    const e = (!deLado && frente2DNaTela(N, 0)) || bracoNaTela(N.bE, -1, v), d = (!deLado && frente2DNaTela(N, 1)) || bracoNaTela(N.bD, 1, v);
+    bracoE = e.ang; cotoveloE = e.cotovelo; kE = [e.k1, e.k2];
+    bracoD = d.ang; cotoveloD = d.cotovelo; kD = [d.k1, d.k2];
+    pulo = N.pulo * 610; agacha = N.agacha * 110 + (deLado ? 0 : Math.max(0, N.incl) * 40);
+    incl = deLado ? N.incl * (vista === "lado" ? 1 : 0.7) + N.lado * 0.3 : N.lado;
+    cabecaInc = deLado ? N.cab.x * 0.8 + N.cab.z * 0.3 : -N.cab.z + N.cab.y * 0.35;
+    cabDesce = deLado ? 0 : N.cab.x * 45 + Math.max(0, N.incl) * 30; ombroSobe = N.ombros * 16;
+    if (deLado) { pernaE = -N.pE.a; pernaD = -N.pD.a; joelhoE = N.pE.j; joelhoD = N.pD.j; }
+    else { pernaE = N.pE.a * 0.25; pernaD = -N.pD.a * 0.25; }
+  }
+
   const H = 975, pernaComp = 150 * alt - agacha * 0.5, troncoAlt = 190 * alt;
   const quadrilY = H - pernaComp - pulo + agacha * 0.3;
   const ombroY = quadrilY - troncoAlt + resp * 0.3;
@@ -92,10 +110,10 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   ctx.translate(cx, H); ctx.rotate(incl); ctx.translate(-cx, -H);
 
   // ---------- membros
-  const membro = (x: number, y: number, ang: number, comp: number, larg: number, cor: string, cotov = 0, ponta?: (x: number, y: number) => void) => {
-    const mx = x + Math.sin(-ang) * comp * 0.5, my = y + Math.cos(ang) * comp * 0.5;
+  const membro = (x: number, y: number, ang: number, comp: number, larg: number, cor: string, cotov = 0, ponta?: (x: number, y: number) => void, k = [1, 1]) => {
+    const mx = x + Math.sin(-ang) * comp * 0.5 * k[0], my = y + Math.cos(ang) * comp * 0.5 * k[0];
     const a2 = ang + cotov;
-    const ex = mx + Math.sin(-a2) * comp * 0.5, ey = my + Math.cos(a2) * comp * 0.5;
+    const ex = mx + Math.sin(-a2) * comp * 0.5 * k[1], ey = my + Math.cos(a2) * comp * 0.5 * k[1];
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.lineTo(ex, ey);
     if (contorno > 0) { ctx.strokeStyle = TINTA; ctx.lineWidth = larg + contorno * 2; ctx.stroke(); }
     ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.stroke();
@@ -107,11 +125,11 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
 
   const pernas = () => {
     const sep = lado ? 4 : tres4 ? 24 : 34;
-    membro(cx - sep, quadrilY, pernaE, pernaComp, 44, p.calca, anda ? Math.max(0, -Math.sin(fase)) * 0.6 : 0, (x, y) => pe(x, y));
-    membro(cx + sep, quadrilY, pernaD, pernaComp, 44, escurecer(p.calca, lado ? 0.85 : 1), anda ? Math.max(0, Math.sin(fase)) * 0.6 : 0, (x, y) => pe(x, y));
+    membro(cx - sep, quadrilY, pernaE, pernaComp, 44, p.calca, anda ? Math.max(0, -Math.sin(fase)) * 0.6 : joelhoE, (x, y) => pe(x, y));
+    membro(cx + sep, quadrilY, pernaD, pernaComp, 44, escurecer(p.calca, lado ? 0.85 : 1), anda ? Math.max(0, Math.sin(fase)) * 0.6 : joelhoD, (x, y) => pe(x, y));
   };
-  const bracoTras = () => membro(cx - largOmbro + (lado ? 30 : 0), ombroY + 22, bracoE, 175 * alt, 38, lado || tres4 ? escurecer(manga, 0.85) : manga, cotoveloE, (x, y) => { mao(x, y); });
-  const bracoFrente = () => membro(cx + largOmbro - (lado ? 30 : 0), ombroY + 22, bracoD, 175 * alt, 38, manga, cotoveloD, (x, y) => { aderecoNaMao(x, y); mao(x, y); });
+  const bracoTras = () => membro(cx - largOmbro + (lado ? 30 : 0), ombroY + 22 - ombroSobe, bracoE, 175 * alt, 38, lado || tres4 ? escurecer(manga, 0.85) : manga, cotoveloE, (x, y) => { mao(x, y); }, kE);
+  const bracoFrente = () => membro(cx + largOmbro - (lado ? 30 : 0), ombroY + 22 - ombroSobe, bracoD, 175 * alt, 38, manga, cotoveloD, (x, y) => { aderecoNaMao(x, y); mao(x, y); }, kD);
 
   const aderecoNaMao = (x: number, y: number) => {
     if (!p.adereco || costas && p.adereco !== "cajado") return;
@@ -206,7 +224,7 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   // ---------- cabeça
   const cabeca = () => {
     ctx.save();
-    ctx.translate(cx, ombroY + 10); ctx.rotate(cabecaInc + (acao === "pensa" ? 0.1 : 0) + Math.sin(t * 1.7) * 0.03); ctx.translate(-cx, -(ombroY + 10));
+    ctx.translate(cx, ombroY + 10 + cabDesce); ctx.rotate(cabecaInc + (acao === "pensa" ? 0.1 : 0) + Math.sin(t * 1.7) * 0.03); ctx.translate(-cx, -(ombroY + 10));
     const off = lado ? 26 : tres4 ? 14 : 0; // a cabeça "vira" um pouco
     const hx = cx + off, hy = cabY;
     // ---- chapa de TRÁS (atrás da cabeça): cabelo comprido nas costas, coque, o forro do capuz
@@ -260,7 +278,7 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   const cabeloTras = () => {
     if (costas || p.cabelo.estilo !== "longo" || p.chapeu === "capuz") return;
     ctx.save();
-    ctx.translate(cx, ombroY + 10); ctx.rotate(cabecaInc + (acao === "pensa" ? 0.1 : 0) + Math.sin(t * 1.7) * 0.03); ctx.translate(-cx, -(ombroY + 10));
+    ctx.translate(cx, ombroY + 10 + cabDesce); ctx.rotate(cabecaInc + (acao === "pensa" ? 0.1 : 0) + Math.sin(t * 1.7) * 0.03); ctx.translate(-cx, -(ombroY + 10));
     const hx = cx + (lado ? 26 : tres4 ? 14 : 0) - (lado ? 40 : 0), hy = cabY;
     ctx.translate(hx, hy); ctx.rotate(balCabelo); ctx.translate(-hx, -hy); // a mecha chega atrasada no balanço
     ctx.beginPath(); ctx.moveTo(hx - cabR * 1.05, hy); ctx.lineTo(hx - cabR * 1.0, ombroY + 70); ctx.quadraticCurveTo(hx, ombroY + 95, hx + cabR * (lado ? 0.6 : 1.0), ombroY + 70); ctx.lineTo(hx + cabR * (lado ? 0.7 : 1.05), hy); ctx.closePath();
@@ -269,7 +287,9 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   };
 
   const rosto = (hx: number, hy: number) => {
-    const ex = pose.expressao || (acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "ri" || acao === "comemora" ? "rindo" : acao === "pensa" ? "pensando" : acao === "cochila" ? "dormindo" : "feliz");
+    const exN = N?.def.expr, fechaOlhos = !!N?.def.olhosFechados;
+    const ex = pose.expressao || (acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "ri" || acao === "comemora" ? "rindo" : acao === "pensa" ? "pensando" : acao === "cochila" ? "dormindo"
+      : exN === "pensa" ? "pensando" : exN || "feliz");
     const desloc = lado ? 70 : tres4 ? 38 : 0;
     const olhos = lado ? [hx + desloc] : tres4 ? [hx - 30 + desloc, hx + 50 + desloc] : [hx - 52, hx + 52];
     const oy = hy + 5;
@@ -277,7 +297,7 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
     olhos.forEach((x, i) => {
       const esc = tres4 && i === 0 ? 0.85 : 1;
       ctx.save(); ctx.translate(x, oy); ctx.scale(esc, 1);
-      if (ex === "dormindo" || pisca) { ctx.beginPath(); ctx.moveTo(-20, 4); ctx.quadraticCurveTo(0, 14, 20, 4); ctx.strokeStyle = TINTA; ctx.lineWidth = 8; ctx.stroke(); }
+      if (ex === "dormindo" || pisca || fechaOlhos) { ctx.beginPath(); ctx.moveTo(-20, 4); ctx.quadraticCurveTo(0, 14, 20, 4); ctx.strokeStyle = TINTA; ctx.lineWidth = 8; ctx.stroke(); }
       else if (ex === "rindo") { ctx.beginPath(); ctx.moveTo(-20, 8); ctx.quadraticCurveTo(0, -14, 20, 8); ctx.strokeStyle = TINTA; ctx.lineWidth = 8; ctx.stroke(); }
       else {
         const r = ex === "surpreso" ? 30 : 24;
@@ -299,7 +319,8 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
     if (lado || tres4) { ctx.beginPath(); ctx.ellipse(hx + desloc + (lado ? 60 : 28), oy + 32, 16, 14, 0, 0, Math.PI * 2); pinta(escurecer(p.pele, 0.92)); tinta(5); }
     // boca (abre com a fala)
     const bx = hx + desloc * (lado ? 0.8 : 1) + (tres4 ? 10 : 0), by = hy + 72;
-    const abre = Math.max(pose.fala, ex === "surpreso" ? 0.7 : ex === "rindo" ? 0.6 : 0);
+    const bocaN = N?.def.boca === "A" ? 0.85 : N?.def.boca === "O" ? 0.65 : N?.def.boca === "E" ? 0.4 : N?.def.boca === "U" ? 0.18 : N?.def.falaSozinho ? Math.abs(Math.sin(t * 9)) * 0.6 : 0;
+    const abre = Math.max(pose.fala, bocaN, ex === "surpreso" ? 0.7 : ex === "rindo" ? 0.6 : 0);
     if (p.rosto?.bigode) { ctx.beginPath(); ctx.moveTo(bx - 50, by - 6); ctx.quadraticCurveTo(bx - 20, by - 26, bx, by - 14); ctx.quadraticCurveTo(bx + 20, by - 26, bx + 50, by - 6); ctx.quadraticCurveTo(bx + 20, by - 4, bx, by - 6); ctx.quadraticCurveTo(bx - 20, by - 4, bx - 50, by - 6); pinta(p.cabelo.estilo === "careca" ? "#3b2a20" : p.cabelo.cor); tinta(4); }
     if (abre > 0.08) { ctx.beginPath(); ctx.ellipse(bx, by + 6, 22 + abre * 6, 6 + abre * 22, 0, 0, Math.PI * 2); pinta("#5a1e2a"); tinta(5); ctx.beginPath(); ctx.ellipse(bx, by + 10 + abre * 10, 12, 5 + abre * 6, 0, 0, Math.PI); pinta("#ff7a8a"); }
     else if (ex === "triste") { ctx.beginPath(); ctx.moveTo(bx - 22, by + 12); ctx.quadraticCurveTo(bx, by - 4, bx + 22, by + 12); ctx.strokeStyle = TINTA; ctx.lineWidth = 7; ctx.stroke(); }
@@ -371,6 +392,7 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   // (chapas de trás → corpo → cabeça → peças da frente; a capa troca de camada quando ele vira de costas)
   if (costas) { bracoFrente(); pernas(); tronco(); mochila(); bracoTras(); capa(); cabeca(); cauda(); }
   else if (lado) { cauda(); capa(); cabeloTras(); mochila(); bracoTras(); pernas(); tronco(); laco(); cabeca(); bracoFrente(); }
+  else if (N) { cauda(); capa(); cabeloTras(); pernas(); tronco(); mochila(); laco(); cabeca(); bracoTras(); bracoFrente(); } // ação do catálogo: braços por cima (a mão chega no rosto, cruza o peito)
   else { cauda(); capa(); cabeloTras(); pernas(); bracoTras(); tronco(); mochila(); bracoFrente(); laco(); cabeca(); }
   ctx.restore();
 

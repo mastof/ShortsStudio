@@ -14,6 +14,7 @@
 // - peso parado: o corpo troca o apoio de perna devagar (contrapposto), respira e mexe a cabeça.
 import { poseBoneco, GESTOS, type Pose } from "./anim3d";
 import type { Boca } from "./recorteBoneco";
+import { poseAcao } from "./acoesCatalogo";
 
 export type Rot = [number, number, number];
 /** medidas do esqueleto (unidades do mundo, personagem de ~1,75) */
@@ -247,6 +248,23 @@ export function rigPalito(e: EntradaRig): RigPose {
         const q = fr(t / 3.2), cai = q < 0.7 ? suave(q / 0.7) : 1 - mola(q - 0.7, 18, 0.35);
         cabeca = [0.15 + cai * 0.4, 0, 0.08 * cai]; coluna = [0.08 + cai * 0.1 + Math.sin(t * 1.6) * 0.03, 0, 0]; hipY -= 0.04 + cai * 0.02;
         bE = br(0.05, 0.05, 0.12); bD = bE; bEatr = bE; bDatr = bE;
+        break;
+      }
+      default: {
+        // ação do catálogo neutro (acoesCatalogo.ts) convertida para este esqueleto
+        const N = poseAcao(acao, t), NA = poseAcao(acao, t - 0.07); // NA: um pouco antes (cotovelo e mão atrasados)
+        if (!N || !NA) break;
+        bE = N.bE; bD = N.bD; bEatr = NA.bE; bDatr = NA.bD;
+        coluna = [coluna[0] + N.incl * 0.6, coluna[1] + N.giro * 0.5, coluna[2] + N.lado * 0.6];
+        peito = [peito[0] + N.incl * 0.4, peito[1] + N.giro * 0.5, peito[2] + N.lado * 0.4];
+        ombro = [[0, 0, ombro[0][2] + N.ombros * 0.25], [0, 0, ombro[1][2] - N.ombros * 0.25]];
+        raizY = N.pulo * 1.75; hipY -= N.agacha * 0.17;
+        // perna levantada: o pé vai para onde a coxa (a) e o joelho (j) mandam; perna parada fica plantada
+        ([N.pE, N.pD] as const).forEach((pn, i) => {
+          if (Math.abs(pn.a) < 0.02 && pn.j < 0.02) return;
+          const y = hipY - 0.02 - (L.coxa * Math.cos(pn.a) + L.canela * Math.cos(pn.a - pn.j)) - L.tornozelo;
+          pes[i] = [pes[i][0], Math.max(0, y), L.coxa * Math.sin(pn.a) + L.canela * Math.sin(pn.a - pn.j), y > 0.01 ? -0.3 * Math.sign(pn.a) : 0];
+        });
         break;
       }
     }

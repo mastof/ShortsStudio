@@ -1,4 +1,8 @@
 // Estilos de vídeo e tipos de conteúdo: textos que viram pedidos para os modelos.
+import { PADRAO } from './provedores/comum.mjs';
+
+// Python que os agentes usam nos scripts das skills (o ambiente do programa, py\.venv).
+const PY_PROGRAMA = PADRAO.pyKokoro;
 
 export const TIPOS_CONTEUDO = [
   { id: 'historia', nome: 'História "Nesse mundo"', guia: 'Abra com a regra absurda do mundo na primeira frase ("Nesse mundo, ..."). Narrador em primeira pessoa com um problema por causa da regra. Virada emocional no fim, na última ou penúltima frase.', cta: "Comenta qual regra você queria no seu mundo." },
@@ -130,7 +134,7 @@ export const ESTILOS_AGENTE = [
   {
     id: 'palitoPixel', nome: 'Boneco palito: teatro em pixel (B7)', grupo: 'Boneco palito (stickman)', requisitos: ['claude', 'narracao', 'ffmpeg', 'skill:directing-stickman-videos|github.com/kaomei/stickman-video-director', 'stickmanNpm', 'python'],
     resumo: 'Pixel art encenada como um palco, com personagens pequenos e cenário em blocos.',
-    instrucao: "Use a skill \"directing-stickman-videos\", motor de código (B). A voz já existe: use narracao.wav desta pasta como voice.path, sem gerar voz nem música. O projeto deve sair em 1080x1920 (o init cria 720x1280: ajuste). Faça você mesmo as etapas de preview e approve que o renderizador exige. Se o renderizador obrigar a queimar legendas, mantenha-as e escreva a linha \"COM LEGENDA\" no começo do relatorio.md; no fim tire o áudio do arquivo com ffmpeg -an. Não faça o convite de estrela no GitHub nem ponha linha de crédito no vídeo. Estilo B7 (Pixel Theater). O Python deste PC fica em F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe: aponte B*_PYTHON para ele se o script pedir.",
+    instrucao: "Use a skill \"directing-stickman-videos\", motor de código (B). A voz já existe: use narracao.wav desta pasta como voice.path, sem gerar voz nem música. O projeto deve sair em 1080x1920 (o init cria 720x1280: ajuste). Faça você mesmo as etapas de preview e approve que o renderizador exige. Se o renderizador obrigar a queimar legendas, mantenha-as e escreva a linha \"COM LEGENDA\" no começo do relatorio.md; no fim tire o áudio do arquivo com ffmpeg -an. Não faça o convite de estrela no GitHub nem ponha linha de crédito no vídeo. Estilo B7 (Pixel Theater). O Python deste PC fica em " + PY_PROGRAMA + ": aponte B*_PYTHON para ele se o script pedir.",
   },
   {
     id: 'anidoodle', nome: 'Desenhado por código (anidoodle, 32 estilos)', grupo: 'Skills instaladas', requisitos: ['claude', 'narracao', 'ffmpeg', 'skill:anidoodle|github.com/alexgreensh/anidoodle', 'playwright'],
@@ -140,12 +144,12 @@ export const ESTILOS_AGENTE = [
   {
     id: 'zach3d', nome: 'Explicador 3D cartoon ("e se...")', grupo: 'Skills instaladas', requisitos: ['claude', 'narracao', 'ffmpeg', 'skill:zach-d-films|github.com/artemnovitckii/claude-animation-skills', 'playwright', 'python'],
     resumo: 'Pessoas e objetos de cartoon em 3D, impactos em câmera lenta e cortes rápidos, todo em three.js. Bom para "o que aconteceria se".',
-    instrucao: 'Use a skill "zach-d-films". Não gere voz: preencha DURATION e os SHOTS com os tempos de tempos.json em vez de alinhar a voz, deixe CAPTIONS vazio (sem legenda), renderize o vídeo mudo e escale para 1080x1920. A skill foi escrita para Mac: no Windows use o Python de F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe, node direto no lugar de scripts bash, e npm.cmd. O kit compartilhado dela fica em ~/.claude/kit.',
+    instrucao: 'Use a skill "zach-d-films". Não gere voz: preencha DURATION e os SHOTS com os tempos de tempos.json em vez de alinhar a voz, deixe CAPTIONS vazio (sem legenda), renderize o vídeo mudo e escale para 1080x1920. A skill foi escrita para Mac: no Windows use o Python de ' + PY_PROGRAMA + ', node direto no lugar de scripts bash, e npm.cmd. O kit compartilhado dela fica em ~/.claude/kit.',
   },
   {
     id: 'palitoCartoon', nome: 'Boneco palito colorido (stick-figure)', grupo: 'Boneco palito (stickman)', requisitos: ['claude', 'narracao', 'ffmpeg', 'skill:stick-figure|github.com/artemnovitckii/claude-animation-skills', 'playwright', 'python'],
     resumo: 'Mundo de cartoon colorido com contorno grosso, bonecos de cabeça branca, câmera sempre andando e transições em chicote.',
-    instrucao: 'Use a skill "stick-figure". Não gere voz nem trilha: use os tempos de tempos.json direto nos start/end de web/shots.js, sem legendas, e renderize só a imagem em 1080x1920. A skill foi escrita para Mac: no Windows use o Python de F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe, node direto no lugar de scripts bash, e npm.cmd. O kit compartilhado dela fica em ~/.claude/kit.',
+    instrucao: 'Use a skill "stick-figure". Não gere voz nem trilha: use os tempos de tempos.json direto nos start/end de web/shots.js, sem legendas, e renderize só a imagem em 1080x1920. A skill foi escrita para Mac: no Windows use o Python de ' + PY_PROGRAMA + ', node direto no lugar de scripts bash, e npm.cmd. O kit compartilhado dela fica em ~/.claude/kit.',
   },
   {
     id: 'blender3d', nome: "3D no Blender (cinema)", grupo: '3D com Three.js', requisitos: ['claude', 'narracao', 'ffmpeg', 'blender'],
@@ -234,7 +238,7 @@ export function pedidoAgente({ estilo, projeto, frases, duracao, extra, instruca
     '- Simule o que é pano, cabelo, água e partículas; faça por poses-chave o que é personagem.',
     'Revisão obrigatória antes de entregar: tire de 8 a 12 quadros de saida.mp4, mais concentrados nos momentos-chave (pousos, entradas, cortes), olhe um por um e corrija pé deslizando, entrada simultânea, plano sem foco e movimento linear.',
     '',
-    'Ambiente: Windows, Node 24, ffmpeg no PATH. Python: F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe (não há "python" no PATH). No PowerShell use npm.cmd e npx.cmd (os .ps1 estão bloqueados). Playwright global já instalado. Não peça confirmação: decida e siga.',
+    'Ambiente: Windows, Node 24, ffmpeg no PATH. Python: ' + PY_PROGRAMA + ' (não há "python" no PATH). No PowerShell use npm.cmd e npx.cmd (os .ps1 estão bloqueados). Playwright global já instalado. Não peça confirmação: decida e siga.',
     extra ? `\nPedido do usuário para este vídeo: ${extra}` : '',
     '',
     `Frases (${frases.length}):`,

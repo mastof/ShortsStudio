@@ -4,19 +4,36 @@ import path from 'node:path';
 import { VOZES_EDGE_PADRAO, VOZES_GEMINI, VOZES_KOKORO, VOZES_OPENAI, provedor as acharProvedor } from './catalogo.mjs';
 import { PADRAO, PASTA_PY, apagar, arquivoTemp, buscar, duracaoDe, erroHttp, exigir, existe, garantirPasta, gravarAudioComoWav, json, mensagemDeErro, paraWav, rodar } from './comum.mjs';
 import { interacao, saidas } from './gemini.mjs';
+import { PASSOS_INSTALAR, garantirEdge, pyVoz, temPacote } from './ambientePy.mjs';
 import { pedir } from './motor.mjs';
 
 const ENV_PY = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' };
 
-async function pythonStudio() {
+async function pythonStudio(cartao) {
   if (!(await existe(PADRAO.pyStudio))) {
-    throw new Error(`Ambiente Python do ShortsStudio não encontrado (${PADRAO.pyStudio}). Recrie com: uv venv --python 3.12 py\\.venv  e  uv pip install --python py\\.venv\\Scripts\\python.exe edge-tts piper-tts`);
+    throw new Error(`O ambiente Python do ShortsStudio ainda não foi criado (${PADRAO.pyStudio}). ${PASSOS_INSTALAR(cartao)}`);
   }
   return PADRAO.pyStudio;
 }
 
+// Voz do Edge parecida com uma voz do Kokoro (1ª letra = idioma, 2ª = f/m).
+function vozEdgeDoKokoro(voz = '') {
+  const mapa = { p: ['pt-BR-FranciscaNeural', 'pt-BR-AntonioNeural'], a: ['en-US-JennyNeural', 'en-US-GuyNeural'], b: ['en-GB-SoniaNeural', 'en-GB-RyanNeural'], e: ['es-ES-ElviraNeural', 'es-ES-AlvaroNeural'], f: ['fr-FR-DeniseNeural', 'fr-FR-HenriNeural'], i: ['it-IT-ElsaNeural', 'it-IT-DiegoNeural'] };
+  const par = mapa[voz[0]] || mapa.p;
+  return voz[1] === 'm' ? par[1] : par[0];
+}
+
 // ---------------------------------------------------------------- Kokoro (local)
 async function ttsKokoro({ voz, texto, saida, cfg, opcoes }) {
+  const python = await pyVoz(cfg);
+  if (!(await temPacote(python, 'kokoro'))) {
+    // Kokoro não instalado neste PC: narra com o Edge (grátis) e avisa como instalar.
+    const vozEdge = vozEdgeDoKokoro(voz || 'pm_alex');
+    let r;
+    try { r = await ttsEdge({ voz: vozEdge, texto, saida, opcoes: { velocidade: opcoes.velocidade } }); }
+    catch (e) { throw new Error(`O Kokoro ainda não está instalado neste computador e o Edge TTS, usado no lugar dele, também falhou. ${e.message} ${PASSOS_INSTALAR('Kokoro (local)')}`); }
+    return { ...r, aviso: `O Kokoro ainda não está instalado neste computador, então narrei com a voz ${vozEdge} do Edge TTS. ${PASSOS_INSTALAR('Kokoro (local)')}` };
+  }
   const r = await pedir('kokoro', {
     texto, voz: voz || 'pm_alex', saida: path.resolve(saida),
     velocidade: opcoes.velocidade || 1,
@@ -24,7 +41,7 @@ async function ttsKokoro({ voz, texto, saida, cfg, opcoes }) {
     ...(opcoes.pausaParagrafo != null ? { pausa_paragrafo: opcoes.pausaParagrafo } : {}),
     ...(opcoes.inicio != null ? { inicio: opcoes.inicio } : {}),
     ...(opcoes.fim != null ? { fim: opcoes.fim } : {}),
-  }, { python: String(cfg.python || '').trim() || PADRAO.pyKokoro });
+  }, { python });
   return { arquivo: saida, duracao: r.duracao, frases: r.frases };
 }
 
@@ -32,7 +49,7 @@ async function ttsKokoro({ voz, texto, saida, cfg, opcoes }) {
 let cacheVozesEdge = null;
 async function vozesEdge() {
   if (cacheVozesEdge) return cacheVozesEdge;
-  const r = await rodar(await pythonStudio(), [path.join(PASTA_PY, 'edge.py'), 'vozes'], { timeout: 60000, env: ENV_PY });
+  const r = await rodar(await garantirEdge(), [path.join(PASTA_PY, 'edge.py'), 'vozes'], { timeout: 60000, env: ENV_PY });
   if (r.codigo !== 0) throw new Error(`Não consegui listar as vozes do Edge (precisa de internet): ${r.stderr.trim().split('\n').pop()}`);
   const todas = JSON.parse(r.texto);
   // pt-BR primeiro, depois o resto do português, depois os outros idiomas.
@@ -43,7 +60,7 @@ async function vozesEdge() {
 }
 
 async function ttsEdge({ voz, texto, saida, opcoes }) {
-  const py = await pythonStudio();
+  const py = await garantirEdge();
   const arqTexto = await arquivoTemp('.txt');
   const mp3 = await arquivoTemp('.mp3');
   try {
@@ -73,7 +90,7 @@ async function vozesPiper(cfg) {
 }
 
 async function ttsPiper({ voz, texto, saida, cfg, opcoes }) {
-  const py = await pythonStudio();
+  const py = await pythonStudio('Piper (local)');
   const pasta = String(cfg.pasta || '').trim() || PADRAO.piperVozes;
   const lista = await vozesPiper(cfg);
   const id = voz || lista[0]?.id;

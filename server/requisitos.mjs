@@ -5,8 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { rodar } from './util.mjs';
+import { instalarVoz, sitePackages } from './provedores/ambientePy.mjs';
+import { PADRAO } from './provedores/comum.mjs';
 
 const existe = async (p) => { try { await fs.access(p); return true; } catch { return false; } };
+const PY_VOZ = () => PADRAO.pyKokoro;
 const PASTA_SKILLS = path.join(os.homedir(), '.claude', 'skills');
 const PASTA_NODE = path.dirname(process.execPath);
 const NPM_CLI = path.join(PASTA_NODE, 'node_modules', 'npm', 'bin', 'npm-cli.js');
@@ -21,11 +24,16 @@ const CONSERTOS = {
   kitRicks: { rotulo: 'npm install nas ferramentas do kit', passos: [{ args: [NPM_CLI, 'install'], cwd: 'F:\\pure\\RicksClips\\ricksclips-style\\tools' }] },
   remotionBase: { rotulo: 'npm install no projeto ShortsAnimados', passos: [{ args: [NPM_CLI, 'install'], cwd: 'F:\\pure\\ShortsAnimados' }] },
   playwright: { rotulo: 'instalar o Playwright e o navegador Chromium', passos: [{ args: [NPM_CLI, 'install', '-g', 'playwright'] }, { args: [path.join(PASTA_NODE, 'node_modules', 'playwright', 'cli.js'), 'install', 'chromium'] }] },
+  // Ambiente Python do programa (py\.venv): cria com uv ou Python 3.10–3.12 e instala a voz local.
+  python: { rotulo: 'criar o ambiente Python do programa (py\\.venv) com Kokoro, Whisper e Edge TTS (perto de 1 GB)', fn: (log) => instalarVoz('kokoro', log) },
+  kokoro: { rotulo: 'instalar o Kokoro e o Whisper no ambiente Python do programa (perto de 1 GB)', fn: (log) => instalarVoz('kokoro', log) },
+  whisper: { rotulo: 'instalar o Whisper no ambiente Python do programa', fn: (log) => instalarVoz('whisper', log) },
 };
 export const temConserto = (id) => id in CONSERTOS;
 export async function consertar(id, log = () => {}) {
   const c = CONSERTOS[id];
   if (!c) throw new Error('Este item não tem conserto automático.');
+  if (c.fn) { await c.fn(log); log('✓ ' + c.rotulo + ': concluído.'); return { ok: true }; }
   for (const p of c.passos) {
     if (p.cwd && !(await existe(p.cwd))) throw new Error('Pasta não encontrada: ' + p.cwd);
     log('> ' + p.args.map((a) => path.basename(a)).join(' ') + (p.cwd ? '   (em ' + p.cwd + ')' : ''));
@@ -84,8 +92,8 @@ const REQUISITOS = {
   python: {
     nome: 'Python com as bibliotecas de áudio e imagem',
     porque: 'Alguns scripts das skills (tempos, medições, conferência de quadros) são em Python.',
-    passos: ['Este computador usa o Python do projeto ShortsAnimados.', 'Confira se a pasta F:\\pure\\ShortsAnimados\\tts\\.venv existe.', 'Se você apagou essa pasta, peça ao Claude para recriar o ambiente de voz.'],
-    conferir: async () => { const py = process.env.SHORTS_PY_KOKORO || 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe'; return (await existe(py)) ? { ok: true, detalhe: py } : { ok: false, detalhe: 'Não achei ' + py }; },
+    passos: ['Clique em "Fazer isso por mim": o programa cria o ambiente Python dele (pasta py\\.venv) e instala a voz e o Whisper (perto de 1 GB).', 'Ele usa o uv, se você tiver, ou um Python 3.10–3.12. Se não tiver nenhum, rode no PowerShell: winget install --id=astral-sh.uv -e', 'Clique em Verificar.'],
+    conferir: async () => { const py = PY_VOZ(); return (await existe(py)) ? { ok: true, detalhe: py } : { ok: false, detalhe: 'Ainda não existe o ambiente Python do programa (' + py + ').' }; },
   },
   remotionBase: {
     nome: 'Projeto de referência dos bonecos 2D',
@@ -147,8 +155,7 @@ const REQUISITOS = {
 };
 
 // ---------------------------------------------------------------- ferramentas citadas nas referências (curtas do Clacky)
-const PY_VOZ = () => process.env.SHORTS_PY_KOKORO || 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe';
-const SITE_PY = () => path.join(path.dirname(path.dirname(PY_VOZ())), 'Lib', 'site-packages');
+const SITE_PY = () => sitePackages(PY_VOZ());
 Object.assign(REQUISITOS, {
   mpfb: {
     nome: 'MPFB (complemento de personagens do Blender)',
@@ -169,13 +176,13 @@ Object.assign(REQUISITOS, {
   kokoro: {
     nome: 'Voz Kokoro (local, grátis)',
     porque: 'O estilo narra com o Kokoro, que roda neste computador sem custo.',
-    passos: ['O ShortsStudio usa o Kokoro do ambiente de voz de F:\\pure\\ShortsAnimados\\tts\\.venv.', 'Se essa pasta sumiu, peça ao Claude para recriar o ambiente de voz.', 'Clique em Verificar.'],
+    passos: ['Clique em "Fazer isso por mim": o programa instala o Kokoro e o Whisper no ambiente Python dele (pasta py\\.venv, perto de 1 GB, de 5 a 15 minutos).', 'Ou: Conexões → cartão "Kokoro (local)" → Testar → Instalar.', 'Clique em Verificar.'],
     conferir: async () => ((await existe(path.join(SITE_PY(), 'kokoro'))) ? { ok: true, detalhe: path.join(SITE_PY(), 'kokoro') } : { ok: false, detalhe: 'Não achei o pacote kokoro em ' + SITE_PY() }),
   },
   whisper: {
     nome: 'Whisper (tempo de cada palavra)',
     porque: 'Mede o tempo de cada palavra da narração para a legenda e os cortes baterem com a voz.',
-    passos: ['O ShortsStudio usa o faster-whisper do ambiente de voz de F:\\pure\\ShortsAnimados\\tts\\.venv.', `Se faltar, rode: "${PY_VOZ()}" -m pip install faster-whisper`, 'Clique em Verificar.'],
+    passos: ['Clique em "Fazer isso por mim": o programa instala o faster-whisper no ambiente Python dele (pasta py\\.venv).', 'Clique em Verificar.'],
     conferir: async () => { for (const n of ['faster_whisper', 'whisper']) { const p = path.join(SITE_PY(), n); if (await existe(p)) return { ok: true, detalhe: p }; } return { ok: false, detalhe: 'Não achei faster_whisper em ' + SITE_PY() }; },
   },
 });

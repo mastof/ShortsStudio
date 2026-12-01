@@ -1,5 +1,6 @@
 // Tempo de cada palavra com faster-whisper (local, CPU).
-import { apagar, arquivoTemp, existe, paraWav } from './comum.mjs';
+import { temPacote } from './ambientePy.mjs';
+import { PADRAO, apagar, arquivoTemp, existe, paraWav } from './comum.mjs';
 import { pedir } from './motor.mjs';
 
 /**
@@ -9,6 +10,9 @@ import { pedir } from './motor.mjs';
  */
 export async function tempos({ audio, texto, idioma = 'pt', modelo = 'small', timeout } = {}) {
   if (!audio || !(await existe(audio))) throw new Error(`Áudio não encontrado para medir os tempos: ${audio}`);
+  if (!(await temPacote(PADRAO.pyKokoro, 'whisper'))) {
+    throw new Error('o Whisper (que mede o tempo de cada palavra) ainda não está instalado neste computador. Ele vem junto com o Kokoro: abra Conexões, procure o cartão "Kokoro (local)", clique em Testar e depois em Instalar');
+  }
   // Reamostra para WAV mono 16 kHz com ffmpeg; o Python lê o array direto (abrir pelo PyAV quebra).
   const tmp = await arquivoTemp('-16k.wav');
   try {

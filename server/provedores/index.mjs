@@ -5,7 +5,8 @@
 // da chave (pode mesclar: { ...cfgDoDono, ...cfgProprio }).
 import { acervo, baixar, conferirAcervo } from './acervo.mjs';
 import { agente } from './agente.mjs';
-import { ASSINATURAS, conferirAssinatura, entrar, instalar, modelosAgy } from './assinatura.mjs';
+import { instalaVoz, instalarVoz, pyVoz, temPacote } from './ambientePy.mjs';
+import { ASSINATURAS, conferirAssinatura, entrar, instalar as instalarAssinatura, modelosAgy } from './assinatura.mjs';
 import { CATALOGO, HIGGSFIELD_IMAGEM, HIGGSFIELD_VIDEO, provedor as acharProvedor } from './catalogo.mjs';
 import { PADRAO, existe, json } from './comum.mjs';
 import { listarModelos as modelosGemini, tipoDoModelo } from './gemini.mjs';
@@ -17,7 +18,17 @@ import { modelosEleven, tts, vozes, vozesEdge, vozesEleven, vozesPiper } from '.
 import { video } from './video.mjs';
 import { tempos } from './whisper.mjs';
 
-export { entrar, instalar };
+export { entrar };
+/** Botão Instalar de Conexões: vozes locais (ambiente Python do programa) ou programas de assinatura. */
+export function instalar(id, cfg, log) {
+  return instalaVoz(id) ? instalarVoz(id, log) : instalarAssinatura(id, cfg, log);
+}
+/** Vozes locais: 'instalar' se ainda faltar o pacote neste computador (checagem rápida, sem rede). */
+export async function faltaInstalar(id, cfg = {}) {
+  if (id === 'kokoro') { const py = await pyVoz(cfg); return (await temPacote(py, 'kokoro')) && (await temPacote(py, 'whisper')) ? null : 'instalar'; }
+  if (id === 'edge' || id === 'piper') return (await temPacote(PADRAO.pyStudio, id)) ? null : 'instalar';
+  return null;
+}
 export { CATALOGO, acervo, agente, baixar, desligarMotor, imagem, llm, tempos, tts, video, vozes };
 
 const reserva = (id) => acharProvedor(id).modelos;
@@ -98,17 +109,18 @@ export async function testar(id, cfg = {}) {
       await modelosPollinationsImagem();
       detalhe = 'No ar. Sem chave: 1 imagem a cada 45 s.';
     } else if (id === 'kokoro') {
-      const py = String(cfg.python || '').trim() || PADRAO.pyKokoro;
-      if (!(await existe(py))) return { ok: false, detalhe: `Python do Kokoro não encontrado em ${py}.` };
-      if (!(await existe(PADRAO.hfHome))) return { ok: false, detalhe: `Pasta de modelos não encontrada em ${PADRAO.hfHome}.` };
+      const py = await pyVoz(cfg);
+      if (!(await temPacote(py, 'kokoro'))) return { ok: false, falta: 'instalar', detalhe: 'O Kokoro ainda não está instalado neste computador. Clique em Instalar: o programa cria o ambiente Python dele (pasta py\\.venv) e baixa o Kokoro e o Whisper (perto de 1 GB, de 5 a 15 minutos). Enquanto isso, a narração com o Kokoro sai pela voz do Edge TTS.' };
+      if (!(await temPacote(py, 'whisper'))) return { ok: false, falta: 'instalar', detalhe: 'O Kokoro está instalado, mas falta o Whisper (tempo de cada palavra). Clique em Instalar.' };
       detalhe = 'Instalado. A primeira fala demora mais de 1 minuto para carregar.';
     } else if (id === 'edge') {
+      if (!(await temPacote(PADRAO.pyStudio, 'edge'))) return { ok: false, falta: 'instalar', detalhe: 'O Edge TTS ainda não está instalado neste computador. Clique em Instalar (é rápido; ele também se instala sozinho na primeira narração).' };
       const v = await vozesEdge();
       detalhe = `No ar. ${v.filter((x) => x.idioma === 'pt-BR').length} vozes pt-BR (${v.length} no total).`;
     } else if (id === 'piper') {
       const v = await vozesPiper(cfg);
       if (!v.length) return { ok: false, detalhe: `Nenhuma voz .onnx em ${String(cfg.pasta || '').trim() || PADRAO.piperVozes}. Baixe em huggingface.co/rhasspy/piper-voices.` };
-      if (!(await existe(PADRAO.pyStudio))) return { ok: false, detalhe: `Ambiente Python não encontrado em ${PADRAO.pyStudio}.` };
+      if (!(await temPacote(PADRAO.pyStudio, 'piper'))) return { ok: false, falta: 'instalar', detalhe: 'O Piper ainda não está instalado neste computador. Clique em Instalar.' };
       detalhe = `Instalado. Vozes: ${v.map((x) => x.id).join(', ')}.`;
     } else if (id === 'elevenlabs') {
       detalhe = `Chave aceita. ${(await vozesEleven(cfg)).length} vozes na conta.`;

@@ -87,7 +87,8 @@ export async function listarConexoes() {
     itens.push({
       ...item,
       acesso,
-      falta: estado?.falta || null,
+      // Vozes locais continuam "prontas" (o Edge se instala sozinho e o Kokoro cai no Edge), mas avisam o que falta.
+      falta: estado?.falta || (await P.faltaInstalar?.(item.id, cfg)) || null,
       pronto: estado ? !!estado.ok : pronto(item, cfg),
       // Segredo nunca volta para a tela: só a informação de que está preenchido.
       valores: Object.fromEntries((item.campos || []).map((f) => [f.id, f.segredo ? (cfg[f.id] ? '••••' + String(cfg[f.id]).slice(-4) : '') : (cfg[f.id] ?? '')])),
@@ -404,7 +405,8 @@ export function gerarVoz({ projeto: id, provedor, voz, texto, opcoes, sistema })
     const temSistema = sistema?.voz && linhas.some(ehSistema);
     if (!temSistema) {
       log(`Gerando a narração com ${provedor} (${voz || 'voz padrão'})…`);
-      await P.tts({ provedor, voz, texto: linhas.map(limpa).join('\n'), saida: bruto, cfg, opcoes });
+      const r = await P.tts({ provedor, voz, texto: linhas.map(limpa).join('\n'), saida: bruto, cfg, opcoes });
+      if (r?.aviso) log('Aviso: ' + r.aviso);
     } else {
       // Duas vozes: uma fala por linha, depois junta. O Sistema fala com a voz dele.
       const partes = [];
@@ -413,7 +415,8 @@ export function gerarVoz({ projeto: id, provedor, voz, texto, opcoes, sistema })
         const arq = await projetos.novoArquivoMidia(id, `fala-${i + 1}`, 'wav');
         progresso(0.05 + 0.5 * (i / linhas.length), `Fala ${i + 1} de ${linhas.length}`);
         log(`Fala ${i + 1}/${linhas.length}${s ? ' (Sistema)' : ''}…`);
-        await P.tts({ provedor: s ? (sistema.provedor || provedor) : provedor, voz: s ? sistema.voz : voz, texto: limpa(l), saida: arq, cfg: s && sistema.provedor ? await cfgDe(sistema.provedor) : cfg, opcoes });
+        const r = await P.tts({ provedor: s ? (sistema.provedor || provedor) : provedor, voz: s ? sistema.voz : voz, texto: limpa(l), saida: arq, cfg: s && sistema.provedor ? await cfgDe(sistema.provedor) : cfg, opcoes });
+        if (r?.aviso && !partes.avisou) { log('Aviso: ' + r.aviso); partes.avisou = true; }
         partes.push(arq);
       }
       await juntarAudios(partes, bruto);

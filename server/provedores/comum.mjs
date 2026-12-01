@@ -1,6 +1,6 @@
 // Utilidades compartilhadas pelos provedores: caminhos, HTTP, ffmpeg/ffprobe e processos.
 import { spawn } from 'node:child_process';
-import { createWriteStream } from 'node:fs';
+import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,12 +10,19 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const RAIZ = path.resolve(AQUI, '..', '..');                 // F:\pure\ShortsStudio
 export const PASTA_PY = path.join(RAIZ, 'server', 'py');
 
-// Caminhos padrão desta máquina; cada um pode ser trocado por variável de ambiente ou pelo cfg.
+// Ambiente Python do próprio programa (py\.venv): o botão Instalar de Conexões cria e enche.
+const PY_STUDIO = process.env.SHORTS_PY || path.join(RAIZ, 'py', '.venv', 'Scripts', 'python.exe');
+// Ambiente de voz antigo, só no PC do autor; se não existir, a voz usa o ambiente do programa.
+const PY_LEGADO = 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe';
+const HF_LEGADO = 'F:\\pure\\ShortsAnimados\\tts\\.hf';
+const temLegado = !process.env.SHORTS_SEM_LEGADO && existsSync(PY_LEGADO);
+
+// Caminhos padrão; cada um pode ser trocado por variável de ambiente ou pelo cfg.
 export const PADRAO = {
   claude: process.env.SHORTS_CLAUDE || 'C:\\Users\\Mastof\\.local\\bin\\claude.exe',
-  pyKokoro: process.env.SHORTS_PY_KOKORO || 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe',
-  hfHome: process.env.SHORTS_HF_HOME || 'F:\\pure\\ShortsAnimados\\tts\\.hf',
-  pyStudio: process.env.SHORTS_PY || path.join(RAIZ, 'py', '.venv', 'Scripts', 'python.exe'),
+  pyKokoro: process.env.SHORTS_PY_KOKORO || (temLegado ? PY_LEGADO : PY_STUDIO),
+  hfHome: process.env.SHORTS_HF_HOME || (temLegado && existsSync(HF_LEGADO) ? HF_LEGADO : path.join(RAIZ, 'py', 'hf')),
+  pyStudio: PY_STUDIO,
   piperVozes: process.env.SHORTS_PIPER || path.join(RAIZ, 'py', 'piper'),
   ffmpeg: process.env.SHORTS_FFMPEG || 'ffmpeg',
   ffprobe: process.env.SHORTS_FFPROBE || 'ffprobe',

@@ -44,7 +44,8 @@ export async function abrirConexoes(tela) {
     const bInstalar = h('button.botao.pequeno.primario', { style: { display: 'none' } }, item.instalaSozinho ? 'Instalar' : 'Como instalar ↗');
     bInstalar.addEventListener('click', async () => {
       if (!item.instalaSozinho) { window.open(item.ondePegarChave, '_blank', 'noopener'); saida.textContent = 'Abri a página oficial de instalação. Depois de instalar, volte e clique em Conferir.'; return; }
-      if (!confirm(`Instalar o programa oficial "${item.programa || item.nome}" neste computador?\n\nComando: ${item.comandoInstalar || 'npm install -g'}`)) return;
+      const pergunta = item.tipo === 'tts' ? `Instalar "${item.programa || item.nome}" neste computador?\n\nO que será feito: ${item.comandoInstalar}` : `Instalar o programa oficial "${item.programa || item.nome}" neste computador?\n\nComando: ${item.comandoInstalar || 'npm install -g'}`;
+      if (!confirm(pergunta)) return;
       bInstalar.disabled = true; saida.textContent = 'Instalando… (pode levar um minuto)';
       try { await tarefa(`/conexoes/${item.id}/instalar`, {}, (l) => { saida.textContent = l; }); aviso('Instalado.'); await testar(); }
       catch (e) { saida.textContent = '✗ ' + e.message; }
@@ -58,6 +59,7 @@ export async function abrirConexoes(tela) {
     const bSalvar = entradas.length ? h('button.botao.pequeno' + (item.acesso === 'chave' ? '.primario' : ''), { onclick: async () => { try { await salvar(); aviso('Salvo.'); recarregar(); } catch (e) { aviso(e.message, 'erro'); } } }, 'Salvar') : null;
     const corpoCampos = entradas.map(([f, el]) => h('label.campo', h('span', f.rotulo), el));
     if (item.acesso === 'assinatura') setTimeout(testar, 50);
+    else if (item.falta === 'instalar') marcar({ ok: false, falta: 'instalar', detalhe: item.id === 'edge' ? 'Ainda não instalado neste computador. Ele se instala sozinho na primeira narração, ou clique em Instalar.' : 'Ainda não instalado neste computador. Clique em Instalar.' });
     return h('div.conexao',
       h('div.topo-cartao', h('b', item.nome), h('span.selo-tipo', TIPO[item.tipo] || item.tipo), estado),
       item.observacao ? h('p.dica', item.observacao) : null,

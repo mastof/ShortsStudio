@@ -4,8 +4,10 @@ projetos/
 brands/
 assets/
 
-# Ambientes e ferramentas instaladas (o app ajuda a instalar)
-py/
+# Ambientes e ferramentas instaladas (o app ajuda a instalar).
+# Só a pasta py/ da raiz: server/py/ tem os scripts da voz e vai para o Git.
+/py/
+__pycache__/
 ferramentas/
 node_modules/
 

@@ -165,13 +165,15 @@ export const CATALOGO = [
   // ------------------------------------------------------------------ TTS
   {
     id: 'kokoro', nome: 'Kokoro (local)', tipo: 'tts', gratuito: true, semChave: true,
-    campos: [{ id: 'python', rotulo: 'Python com kokoro instalado', segredo: false, padrao: PADRAO.pyKokoro }],
+    instalaSozinho: true, programa: 'Kokoro + Whisper (Python, perto de 1 GB)', comandoInstalar: 'cria py\\.venv (uv ou Python 3.10–3.12) e instala kokoro, faster-whisper e edge-tts',
+    campos: [{ id: 'python', rotulo: 'Python com kokoro instalado (deixe vazio para usar o do programa)', segredo: false, padrao: PADRAO.pyKokoro }],
     modelos: [{ id: 'kokoro-82m', nome: 'Kokoro 82M' }],
     ondePegarChave: '',
-    observacao: 'Roda no seu PC, sem internet. A primeira fala demora mais de 1 minuto (carrega o motor); as seguintes saem em segundos.',
+    observacao: 'Roda no seu PC, sem internet. Na primeira vez clique em Testar e depois em Instalar. A primeira fala demora mais de 1 minuto (carrega o motor); as seguintes saem em segundos. Sem o Kokoro instalado, a narração sai pelo Edge TTS.',
   },
   {
     id: 'edge', nome: 'Microsoft Edge TTS', tipo: 'tts', gratuito: true, semChave: true,
+    instalaSozinho: true, programa: 'Edge TTS (Python)', comandoInstalar: 'cria py\\.venv (uv ou Python 3.10–3.12) e instala edge-tts',
     campos: [],
     modelos: [{ id: 'edge', nome: 'Vozes neurais do Edge' }],
     ondePegarChave: '',
@@ -179,6 +181,7 @@ export const CATALOGO = [
   },
   {
     id: 'piper', nome: 'Piper (local)', tipo: 'tts', gratuito: true, semChave: true,
+    instalaSozinho: true, programa: 'Piper (Python)', comandoInstalar: 'cria py\\.venv (uv ou Python 3.10–3.12) e instala piper-tts',
     campos: [{ id: 'pasta', rotulo: 'Pasta das vozes (.onnx)', segredo: false, padrao: PADRAO.piperVozes }],
     modelos: [{ id: 'piper', nome: 'Piper' }],
     ondePegarChave: 'https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR',

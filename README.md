@@ -104,7 +104,7 @@ node server/index.mjs
 Ou dois cliques em `abrir.cmd` no Windows. Depois abra http://localhost:4830.
 
 Opcional, para recursos extras:
-- **Python** com Kokoro, Whisper, Edge TTS e Piper (voz local e tempo de cada palavra). O app mostra o que falta em Conexões e ajuda a instalar.
+- **Voz (Edge TTS, Kokoro, Whisper, Piper)**: o app cria o ambiente Python dele na pasta `py\.venv` e instala tudo sozinho. O Edge TTS se instala na primeira narração; para o Kokoro e o Whisper (tempo de cada palavra, perto de 1 GB), abra Conexões, clique em Testar no cartão "Kokoro (local)" e depois em Instalar. Ele usa o [uv](https://docs.astral.sh/uv/) se você tiver (o uv baixa o Python sozinho) ou um Python 3.10–3.12 já instalado. Sem nenhum dos dois, rode no PowerShell `winget install --id=astral-sh.uv -e` e clique em Instalar de novo.
 - **Claude Code** logado, para a animação por código e para editar com IA.
 - **Blender**, para os estilos 3D.
 

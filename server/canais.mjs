@@ -72,8 +72,9 @@ async function versao(cmd, args) {
 }
 const existe = async (p) => { try { await fs.access(p); return true; } catch { return false; } };
 export async function ambiente() {
-  const py = process.env.SHORTS_PY_KOKORO || 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe';
-  const pyStudio = path.join(RAIZ, 'py', '.venv', 'Scripts', 'python.exe');
+  const { PADRAO } = await import('./provedores/comum.mjs');
+  const py = PADRAO.pyKokoro;
+  const pyStudio = PADRAO.pyStudio;
   const claude = process.env.SHORTS_CLAUDE || path.join(os.homedir(), '.local', 'bin', 'claude.exe');
   const ytdlp = 'F:\\pure\\ShortsAnimados\\tts\\.venv-cb\\Scripts\\yt-dlp.exe';
   let livre = null;

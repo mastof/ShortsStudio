@@ -2,6 +2,7 @@
 // O import dessas bibliotecas passa de 1 minuto a frio, então o processo fica aberto e atende
 // um pedido por vez; depois de 10 minutos parado ele é encerrado para devolver a memória.
 import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PADRAO, PASTA_PY, existe, matar } from './comum.mjs';
 
@@ -22,7 +23,8 @@ function encerrar() {
 async function ligar(python) {
   if (motor && motor.python === python && motor.filho.exitCode == null) return motor;
   encerrar();
-  if (!(await existe(python))) throw new Error(`Python do Kokoro não encontrado em ${python}. Corrija o caminho em Conexões (provedor Kokoro).`);
+  if (!(await existe(python))) throw new Error(`O ambiente de voz local (Kokoro/Whisper) ainda não está instalado neste computador (não achei ${python}). Abra Conexões, procure o cartão "Kokoro (local)", clique em Testar e depois em Instalar.`);
+  await fs.mkdir(PADRAO.hfHome, { recursive: true }).catch(() => {});
   const filho = spawn(python, ['-u', path.join(PASTA_PY, 'motor.py')], {
     env: { ...process.env, HF_HOME: PADRAO.hfHome, HF_HUB_DISABLE_SYMLINKS_WARNING: '1', PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
     windowsHide: true,

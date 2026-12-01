@@ -11,6 +11,7 @@ import type { Personagem } from "./tipos";
 import type { Boca } from "./recorteBoneco";
 import { Reacao3D } from "./reacao3d";
 import { poseBoneco } from "./anim3d";
+import { Apoio3D } from "./apoioAcao";
 
 const M: React.FC<{ cor: string; rug?: number; sheen?: boolean; emissivo?: string; ei?: number; map?: THREE.Texture | null; transp?: number }> = ({ cor, rug = 0.7, sheen, emissivo, ei = 0, map, transp }) =>
   sheen
@@ -72,13 +73,13 @@ export const Boneco3DCartoon: React.FC<{ per: Personagem; x: number; z: number; 
   };
   // braço: ombro abre (z) e levanta para a frente (x); cotovelo dobra para a frente
   const braco = (lado: 0 | 1) => {
-    const s = lado ? 1 : -1, b = bracos[lado];
+    const s = lado ? 1 : -1, b = bracos[lado], k = P.alcance ?? 1; // k: braço esticado (ações do catálogo que levam a mão à cabeça)
     return (
       <group key={lado} position={[s * 0.36, quadrilY + 0.53, 0]} rotation={[-b.f, 0, s * (b.a + 0.06)]}>
-        <mesh position={[0, -0.135, 0]} castShadow><capsuleGeometry args={[0.062, 0.27, 6, 12]} /><M cor={manga} /></mesh>
-        <group position={[0, -0.27, 0]} rotation={[-b.c, 0, 0]}>
-          <mesh position={[0, -0.125, 0]} castShadow><capsuleGeometry args={[0.056, 0.25, 6, 12]} /><M cor={manga} /></mesh>
-          <group position={[0, -0.28, 0]}>{mao}{lado === 1 && <group rotation={[b.c, 0, 0]}><group rotation={[0, 0, -s * (b.a + 0.06)]}><group rotation={[b.f, 0, 0]}><group position={[0.06, 0, 0]} rotation={[0.08, 0, -0.06]}>{adereco(0)}</group></group></group></group>}</group>
+        <mesh position={[0, -0.135 * k, 0]} scale={[1, k, 1]} castShadow><capsuleGeometry args={[0.062, 0.27, 6, 12]} /><M cor={manga} /></mesh>
+        <group position={[0, -0.27 * k, 0]} rotation={[-b.c, 0, 0]}>
+          <mesh position={[0, -0.125 * k, 0]} scale={[1, k, 1]} castShadow><capsuleGeometry args={[0.056, 0.25, 6, 12]} /><M cor={manga} /></mesh>
+          <group position={[0, -0.28 * k, 0]}>{mao}{lado === 1 && <group rotation={[b.c, 0, 0]}><group rotation={[0, 0, -s * (b.a + 0.06)]}><group rotation={[b.f, 0, 0]}><group position={[0.06, 0, 0]} rotation={[0.08, 0, -0.06]}>{adereco(0)}</group></group></group></group>}</group>
         </group>
       </group>
     );
@@ -108,6 +109,8 @@ export const Boneco3DCartoon: React.FC<{ per: Personagem; x: number; z: number; 
 
   return (
     <group position={[x, pulo * alt, z]} rotation={[0, rumo, 0]} scale={alt}>
+      {P.apoio && <group position={[0, -pulo, 0]}><Apoio3D tipo={P.apoio} assento={quadrilY * (P.quadrilFrac ?? 1) - (P.apoio === "cama" ? 0.14 : 0.06)} /></group>}
+      <group position={[0, quadrilY, 0]} rotation={[0, 0, P.rotZ ?? 0]}><group position={[0, -quadrilY, 0]}>{/* corpo inteiro gira em volta do quadril (deita, cai) */}
       <group rotation={[incl, 0, quadril]}>
         {/* pernas (some debaixo do manto) */}
         {[[-0.11, pE, jE], [0.11, pD, jD]].map(([lx, a, j], i) => (
@@ -192,6 +195,7 @@ export const Boneco3DCartoon: React.FC<{ per: Personagem; x: number; z: number; 
           <Reacao3D acao={String(acao)} expr={expr} t={t} desde={P.desdeReacao} ouvindo={!!reage} />
         </group>
       </group>
+      </group></group>
     </group>
   );
 };

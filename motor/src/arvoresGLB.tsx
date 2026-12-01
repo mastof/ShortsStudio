@@ -71,6 +71,7 @@ export const BosqueGLB: React.FC<{ especies: EspecieArvore[]; n: number; z: [num
     for (let i = 0, tent = 0; i < n && tent < n * 8; tent++) {
       const px = (r() - 0.5) * 2 * x, pz = z[0] + r() * (z[1] - z[0]);
       if (Math.abs(px) < 3.2 && pz > -3.5 && pz < 3) continue; // o meio é dos personagens
+      if (pz > -8 && Math.abs(px) < 3.6 + Math.max(0, pz + 8) * 0.35) continue; // e o corredor até a câmera (nada tapa a vista)
       if (livre && !livre(px, pz)) continue;
       if (l.some((o) => Math.hypot(o.x - px, o.z - pz) < 2.2)) continue;
       l.push({ x: px, z: pz, e: especies[i % especies.length], h: alt[0] + r() * (alt[1] - alt[0]), g: r() * 6.28 }); i++;

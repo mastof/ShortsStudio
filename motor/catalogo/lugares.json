@@ -189,28 +189,14 @@
    "id": "piramides",
    "nome": "Pirâmides",
    "dica": "deserto com pirâmides antigas, esfinge, obelisco, camelo",
-   "pronto": [
-    "3d",
-    "palito",
-    "cartao",
-    "blocos",
-    "hibrido",
-    "recorte"
-   ],
+   "pronto": "*",
    "parecido": "deserto"
   },
   {
    "id": "vulcao",
    "nome": "Vulcão",
    "dica": "vulcão em erupção: lava brilhando, rochas escuras, cinzas no ar",
-   "pronto": [
-    "3d",
-    "palito",
-    "cartao",
-    "blocos",
-    "hibrido",
-    "recorte"
-   ],
+   "pronto": "*",
    "parecido": "montanha"
   },
   {
@@ -231,6 +217,202 @@
    "id": "cemiterio",
    "nome": "Cemitério",
    "dica": "cemitério com neblina: lápides, mausoléu, cerca de ferro, árvore seca",
+   "pronto": "*",
+   "parecido": "floresta"
+  },
+  {
+   "id": "escritorio",
+   "nome": "Escritório",
+   "dica": "escritório: mesas com computador, cadeiras giratórias, arquivos, bebedouro",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "loja",
+   "nome": "Loja (mercadinho)",
+   "dica": "loja de conveniência: prateleiras com produtos, geladeira de bebidas, caixa",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "restaurante",
+   "nome": "Restaurante",
+   "dica": "restaurante: mesas com toalha, balcão, quadro de cardápio, luminárias",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "padaria",
+   "nome": "Padaria",
+   "dica": "padaria: vitrine de pães, prateleiras de pães, forno de tijolo, sacos de farinha",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "academia",
+   "nome": "Academia",
+   "dica": "academia: esteiras, halteres, supino, espelho, colchonetes",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "templo",
+   "nome": "Templo",
+   "dica": "templo genérico por dentro: bancos em fileiras, altar com velas, vitrais coloridos, colunas",
+   "pronto": "*",
+   "parecido": "castelo"
+  },
+  {
+   "id": "oficina",
+   "nome": "Oficina mecânica",
+   "dica": "oficina: carro no elevador, bancada e parede de ferramentas, pneus, barris",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "metro",
+   "nome": "Estação de metrô",
+   "dica": "estação de metrô subterrânea: trem parado, faixa amarela, colunas, bancos",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "naveDentro",
+   "nome": "Nave espacial (por dentro)",
+   "dica": "ponte de comando de nave: painéis com telas, cadeira do comandante, janela com estrelas",
+   "pronto": "*",
+   "parecido": "estacao"
+  },
+  {
+   "id": "salaTrono",
+   "nome": "Sala do trono",
+   "dica": "sala do trono de castelo: trono dourado, tapete vermelho, estandartes, colunas, candelabros",
+   "pronto": "*",
+   "parecido": "castelo"
+  },
+  {
+   "id": "masmorra",
+   "nome": "Masmorra",
+   "dica": "masmorra escura: celas com grades, correntes, tochas, palha, baú",
+   "pronto": "*",
+   "parecido": "castelo"
+  },
+  {
+   "id": "servidores",
+   "nome": "Sala de servidores",
+   "dica": "sala de servidores: fileiras de racks com luzes piscando, cabos, luz azul",
+   "pronto": "*",
+   "parecido": "hospital"
+  },
+  {
+   "id": "fundoMar",
+   "nome": "Fundo do mar",
+   "dica": "fundo do mar: corais coloridos, algas balançando, peixes, bolhas, baú, navio afundado",
+   "pronto": "*",
+   "parecido": "mar"
+  },
+  {
+   "id": "ponte",
+   "nome": "Ponte",
+   "dica": "margem de rio com uma grande ponte pênsil vermelha ao fundo",
+   "pronto": [
+    "3d",
+    "palito",
+    "cartao",
+    "blocos",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "cidade"
+  },
+  {
+   "id": "aeroporto",
+   "nome": "Aeroporto",
+   "dica": "pátio do aeroporto: avião, torre de controle, terminal, cones, carrinhos de bagagem",
+   "pronto": "*",
+   "parecido": "cidade"
+  },
+  {
+   "id": "quadra",
+   "nome": "Quadra de esporte",
+   "dica": "quadra poliesportiva ao ar livre: cesta de basquete, alambrado, arquibancada",
+   "pronto": "*",
+   "parecido": "escola"
+  },
+  {
+   "id": "estadio",
+   "nome": "Estádio",
+   "dica": "estádio de futebol: gramado com linhas, gol, arquibancadas cheias, refletores, placar",
+   "pronto": [
+    "3d",
+    "palito",
+    "cartao",
+    "blocos",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "campo"
+  },
+  {
+   "id": "praiaNoite",
+   "nome": "Praia à noite",
+   "dica": "praia à noite: fogueira, lua, mar escuro, palmeiras, barco",
+   "pronto": "*",
+   "parecido": "praia"
+  },
+  {
+   "id": "lago",
+   "nome": "Lago",
+   "dica": "lago com trapiche, barco a remo, patos, pinheiros e montanhas",
+   "pronto": "*",
+   "parecido": "campo"
+  },
+  {
+   "id": "cachoeira",
+   "nome": "Cachoeira",
+   "dica": "cachoeira caindo de um paredão de pedra num poço, mata tropical",
+   "pronto": "*",
+   "parecido": "floresta"
+  },
+  {
+   "id": "ilha",
+   "nome": "Ilha",
+   "dica": "ilhazinha de areia no meio do mar: palmeiras, baú, barco ao longe",
+   "pronto": "*",
+   "parecido": "praia"
+  },
+  {
+   "id": "savana",
+   "nome": "Savana",
+   "dica": "savana: capim seco, acácias de copa achatada, cupinzeiros, girafas",
+   "pronto": [
+    "3d",
+    "palito",
+    "cartao",
+    "blocos",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "deserto"
+  },
+  {
+   "id": "pantano",
+   "nome": "Pântano",
+   "dica": "pântano com neblina: poças escuras, taboas, árvores secas, sapos",
+   "pronto": "*",
+   "parecido": "floresta"
+  },
+  {
+   "id": "florestaNeve",
+   "nome": "Floresta na neve",
+   "dica": "floresta de pinheiros no inverno: neve, cabana de madeira, neve caindo",
+   "pronto": "*",
+   "parecido": "montanha"
+  },
+  {
+   "id": "acampamento",
+   "nome": "Acampamento",
+   "dica": "acampamento: barracas, fogueira, troncos para sentar, lanterna, pinheiros",
    "pronto": "*",
    "parecido": "floresta"
   }

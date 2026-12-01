@@ -10,6 +10,7 @@ import { pecasDe } from "./boneco";
 import type { Personagem } from "./tipos";
 import { poseBoneco, type Pose } from "./anim3d";
 import { Reacao3D } from "./reacao3d";
+import { Apoio3D } from "./apoioAcao";
 import type { Pose3D } from "./boneco3d";
 
 const geoCache = new Map<string, THREE.BufferGeometry>();
@@ -164,6 +165,8 @@ export const BonecoBlocos: React.FC<{ per: Personagem; x: number; z: number; rum
 
   return (
     <group position={[x, P.pulo * alt, z]} rotation={[0, rumo, 0]} scale={alt}>
+      {P.apoio && <group position={[0, -P.pulo, 0]}><Apoio3D tipo={P.apoio} assento={QY * (P.quadrilFrac ?? 1) - (P.apoio === "cama" ? 0.2 : 0.08)} /></group>}
+      <group position={[0, QY, 0]} rotation={[0, 0, P.rotZ ?? 0]}><group position={[0, -QY, 0]}>{/* corpo inteiro gira em volta do quadril (deita, cai) */}
       <group rotation={[P.incl, 0, P.quadril]}>
         {/* pernas: coxa e canela em blocos, sapato na ponta */}
         {[0, 1].map((i) => { const s = i ? 1 : -1, pe = P.pernas[i]; return (
@@ -199,6 +202,7 @@ export const BonecoBlocos: React.FC<{ per: Personagem; x: number; z: number; rum
           <Reacao3D acao={acao} expr={P.expr} t={t} desde={P.desdeReacao} ouvindo={P.ouvindo} />
         </group>
       </group>
+      </group></group>
     </group>
   );
 };

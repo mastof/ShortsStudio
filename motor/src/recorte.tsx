@@ -12,6 +12,7 @@ import { temObjetoCat } from "./objetosCatalogo";
 import { ObjetoRCat } from "./objetosDesenho";
 import { bocaEm } from "./recorteBoneco";
 import { BonecoChapado } from "./recorteChapado";
+import { rumoDaAcao } from "./acoesCatalogo";
 import { NeveCaindo, FolhasCaindo, coresDe, type Hora, type Estacao } from "./recorteCenario";
 import { MundoLowPoly, projetar, ehInterior, ALT_BONECO, type Cam3, type V3 } from "./recorte3d";
 import { arranjoTipo, camTipo, atrasoObjetos, UNID_RECORTE } from "./tiposCenaCatalogo";
@@ -47,12 +48,13 @@ const ObjetoR: React.FC<{ qual?: Objeto; x: number; y: number; s?: number }> = (
 
 // ---------------------------------------------------------------- tomadas 3D
 // Atores ficam no mundo em metros (x de -1.6 a 1.6, z perto de 0). Cabeça no centro a ~0.9 m.
-type Ator = { i: number; x: number; z: number; acao: string; dir: 1 | -1; costas?: boolean };
+type Ator = { i: number; x: number; z: number; acao: string; dir: 1 | -1; costas?: boolean; fig?: Personagem };
 type Tomada = Cam3 & { ots?: number; desf: number; tipo: "geral" | "medio" | "close" | "ombro" | "seguir" | "baixo" };
 const CAB = ALT_BONECO * 0.7;
 const media = (as: Ator[]) => as.reduce((m, a) => m + a.x, 0) / Math.max(1, as.length);
 // cada tomada empurra a câmera devagar (dolly) do começo ao fim, como na referência
 let FD = 1; // fator de distância: paisagem (16:9) enquadra mais perto, como a referência
+const OBJ_X = () => (FD < 1 ? 0.75 : 0.42); // x do objeto na cena "objeto" (em pé ele cortava na borda)
 const geral = (as: Ator[], int: boolean) => (kk: number): Tomada => { const mx = as.length ? media(as) : 0; return { pos: [mx + 1.1 - 0.5 * kk, int ? 1.9 : 2.3, (7.2 - 0.8 * kk) * (FD < 1 ? 0.85 : 1)], alvo: [mx * 0.6, 0.8, -0.8], fov: FD < 1 ? 52 : 46, desf: 0, tipo: "geral" }; };
 const medio = (as: Ator[]) => (kk: number): Tomada => { const mx = media(as), sp = Math.max(...as.map((a) => a.x)) - Math.min(...as.map((a) => a.x)), zf = Math.max(...as.map((a) => a.z)), zm = as.reduce((m, a) => m + a.z, 0) / as.length; const d = (3.9 + sp * (FD < 1 ? 0.5 : 1.2)) * FD; return { pos: [mx + 0.35 - 0.4 * kk, 1.2 + 0.05 * kk, zf + d - 0.55 * kk], alvo: [mx, 0.78, zm], fov: 42, desf: 1.4, tipo: "medio" }; };
 const close = (a: Ator, lado = 1) => (kk: number): Tomada => ({ pos: [a.x + (0.2 - 0.12 * kk) * a.dir * lado, 0.98, a.z + (FD < 1 ? 2.2 : 3.25) - 0.32 * kk], alvo: [a.x, CAB - 0.06, a.z], fov: 40, desf: 3, tipo: "close" });
@@ -95,10 +97,10 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
   // tipos novos (tiposCenaCatalogo.ts): atores e objetos vêm da ficha, nas unidades do recorte
   const arrT = arranjoTipo(c, kSuave, quem.length, (id) => quem.indexOf(id)); const U = UNID_RECORTE;
   if (arrT) { const atr = atrasoObjetos(c, dur);
-    arrT.atores.forEach((a) => { if (P(a.i)) atores.push({ i: a.i, x: a.x * U.esc, z: a.z * U.esc, acao: a.acao, dir: Math.sin(a.rumo) < -0.1 ? -1 : 1, costas: Math.cos(a.rumo) < -0.5 }); });
+    arrT.atores.forEach((a) => { if (a.fig || P(a.i)) atores.push({ i: a.i, x: a.x * U.esc, z: a.z * U.esc, acao: a.acao, dir: Math.sin(a.rumo) < -0.1 ? -1 : 1, costas: Math.cos(a.rumo) < -0.5, fig: a.fig }); });
     arrT.objetos.forEach((o) => obj(o.qual, [o.x * U.esc + chega(o.atraso || atr[+o.chave.slice(1)] || 3), o.pedestal ? 0.85 : 1.05 + o.y * U.yObj, o.z * U.esc], 0.9 * o.escala, o.chave)); }
   else switch (c.tipo) {
-    case "objeto": obj(c.objeto, [0.75 + chega(4), 1.05, 0.25], 0.5, "o"); A(0, -0.55, c.acao || "aponta"); break;
+    case "objeto": obj(c.objeto, [OBJ_X() + chega(4), 1.05, 0.25], 0.5, "o"); A(0, FD < 1 ? -0.55 : -0.5, c.acao || "aponta"); break; // em pé o quadro é estreito: objeto mais perto do meio
     case "numero": { const n = Math.max(1, Math.min(9, parseInt(String(c.numero || "").replace(/\D/g, "")) || 5)); for (let i = 0; i < n; i++) obj(c.objeto || "moeda", [-1.15 + (i % 5) * 0.42 + chega(4 + i * 2), 1.25 - Math.floor(i / 5) * 0.42, 0.3], 0.3, i); A(0, 1.15, c.acao || "comemora", -1); break; }
     case "lista": (c.itens || ["", "", ""]).slice(0, 3).forEach((_, i) => obj(c.objeto || "livro", [-0.15 + i * 0.6 + chega(Math.round(dur * i / 3)), 1.0, 0.2], 0.4, i)); A(0, -1.05, "aponta"); break;
     case "comparacao": [c.a, c.b].forEach((l, i) => { if (l?.personagem && per[l.personagem]) { const idx = quem.indexOf(l.personagem); if (idx >= 0) A(idx, i ? 0.8 : -0.8, "parado", i ? -1 : 1); else obj(l?.objeto || "estrela", [i ? 0.8 : -0.8, 0.9, 0], 0.7, i); } else obj(l?.objeto || (i ? "trofeu" : "bola"), [i ? 0.8 : -0.8, 0.9, 0], 0.7, i); }); break;
@@ -126,7 +128,7 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
     case "lugar": lista = [geral(atores, int), seguir(fa)]; break;
     case "linhaDoTempo": lista = [seguir(fa), geral(atores, int)]; break;
     case "acao": lista = fa.acao === "anda" || fa.acao === "corre" ? [seguir(fa), geral(atores, int), seguir(fa)] : [medio(atores), close(fa)]; break;
-    case "objeto": lista = [fixo([0.15, 1.2, 3.4], [0.1, 0.9, 0]), fixo([0.85, 1.1, 1.7], [0.75, 1.0, 0.25], 40, 4), close(fa)]; break;
+    case "objeto": lista = [fixo([0.15, 1.2, 3.4], [FD < 1 ? 0.1 : -0.02, 0.9, 0]), fixo([OBJ_X() + 0.1, 1.1, 1.7], [OBJ_X(), 1.0, 0.25], 40, 4), close(fa)]; break;
     case "numero": case "lista": lista = [fixo([0.05, 1.25, 3.9], [0.05, 0.95, 0], 42, 1.5)]; break;
     case "comparacao": lista = [fixo([0, 1.25, 3.7], [0, 0.85, 0], 42, 1.5)]; break;
     case "virada": lista = [baixo(fa, v === 1 ? -0.09 : 0.09), close(fa)]; break;
@@ -158,7 +160,7 @@ export const CenaRecorte: React.FC<{ c: Cena; personagens: Personagem[]; palavra
     // quem não está na tomada de ombro olha para a câmera nos closes (como na referência) e para o outro no médio
     const olhar = cam.tipo === "close" || cam.tipo === "baixo" ? 0 : a.dir === 1 ? 0.6 : -0.6;
     itens.push({ d: pr.d, frente: ots, no: <g key={"a" + idx}>
-      <BonecoChapado per={P(a.i)} x={pr.x} y={pr.y} s={s} desfoque={ots ? 4 : pr.d > 4.5 && cam.desf >= 3 ? 2 : 0} tom={noite ? (int ? 0.92 : 0.8) : undefined} pose={{ acao: ots ? "parado" : a.acao, t: t + idx * 0.37, boca: b.boca, silaba: b.silaba, olhar, dir: a.dir, perfil: anda && !ots, costas: ots || !!a.costas, ouvindo: ouvindo || ots, semente: idx * 3 + quem.length, olharCamera: !anda }} />
+      <BonecoChapado per={a.fig || P(a.i)} x={pr.x} y={pr.y} s={s} desfoque={ots ? 4 : pr.d > 4.5 && cam.desf >= 3 ? 2 : 0} tom={noite ? (int ? 0.92 : 0.8) : undefined} pose={{ acao: ots ? "parado" : a.acao, t: t + idx * 0.37, boca: b.boca, silaba: b.silaba, olhar, dir: a.dir, perfil: (anda || (c.tipo === "acao" && rumoDaAcao(a.acao) > 1)) && !ots, costas: ots || !!a.costas, ouvindo: ouvindo || ots, semente: idx * 3 + quem.length, olharCamera: !anda }} />
     </g> });
   });
   extras.forEach((e, i) => { const pr = projetar(cam, W, H, e.p); itens.push({ d: pr.d, frente: false, no: e.no(pr.x, pr.y, (e.tam * pr.pxm) / 200) }); void i; });

@@ -15,6 +15,7 @@ import { pecasDe } from "./boneco";
 import type { Personagem } from "./tipos";
 import type { Pose3D } from "./boneco3d";
 import { Reacao3D } from "./reacao3d";
+import { Apoio3D } from "./apoioAcao";
 import { rigPalito, OSSO, type RigPose, type Rot } from "./rigPalito";
 
 // ---------------------------------------------------------------- medidas do cartão (unidades do mundo, alt 1)
@@ -42,7 +43,9 @@ const mundo = (o: THREE.Object3D, p: P3 = [0, 0, 0]): P3 => { tmp.set(...p); o.l
 function esqueleto(R: RigPose, yaw: number): Esq {
   const L = OSSO;
   const raiz = new THREE.Object3D(); raiz.position.set(0, R.raiz.y, 0); raiz.rotation.set(0, yaw, 0);
-  const pq = no(raiz, [R.quadril.x, R.quadril.y, R.quadril.z], new THREE.Euler(0, R.quadril.rot[1], 0));
+  // corpo inteiro girado em volta do quadril (deita, cai): um pivô entre a raiz e o resto do esqueleto
+  const giro = no(raiz, [R.quadril.x, R.quadril.y, 0], new THREE.Euler(0, 0, R.raiz.rotZ ?? 0)), base = no(giro, [-R.quadril.x, -R.quadril.y, 0]);
+  const pq = no(base, [R.quadril.x, R.quadril.y, R.quadril.z], new THREE.Euler(0, R.quadril.rot[1], 0));
   const pernas = [0, 1].map((i) => {
     const lado = i === 0 ? 1 : -1;
     const coxa = no(pq, [lado * L.largQuadril, -0.02, 0], E(R.coxa[i], "ZXY"));
@@ -50,7 +53,7 @@ function esqueleto(R: RigPose, yaw: number): Esq {
     const pe = no(canela, [0, -L.canela, 0], E(R.pe[i]));
     return { coxa, canela, pe };
   });
-  const corpo = no(raiz, [R.quadril.x, R.quadril.y, R.quadril.z], E(R.quadril.rot));
+  const corpo = no(base, [R.quadril.x, R.quadril.y, R.quadril.z], E(R.quadril.rot));
   const coluna = no(corpo, [0, 0, 0], E(R.coluna));
   const peito = no(coluna, [0, L.coluna, 0], E(R.peito));
   const bracos = [0, 1].map((i) => {
@@ -521,6 +524,7 @@ export const BonecoCartao: React.FC<{ per: Personagem; x: number; z: number; rum
   return (
     <group position={[x, 0, z]} scale={alt}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} scale={[0.36 * (1 - Math.min(0.5, R.raiz.y)), 0.2 * (1 - Math.min(0.5, R.raiz.y)), 1]} geometry={geoSombra} material={sombraMat} />
+      {R.raiz.apoio && <group rotation={[0, rumo, 0]}><Apoio3D tipo={R.raiz.apoio} assento={R.raiz.assento ?? 0.25} /></group>}
       <group rotation={[0, camYaw, 0]}>
         <mesh position={[0, H / 2 - CHAO, 0]} scale={[sq[0], sq[1], 1]} material={tela.m} customDepthMaterial={tela.prof} castShadow receiveShadow>
           <planeGeometry args={[W, H]} />

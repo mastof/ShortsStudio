@@ -161,7 +161,7 @@ export const Reacao3D: React.FC<{ acao: string; expr: string; t: number; desde: 
       {[0.12, 0.24].map((atr, j) => { const b = a - atr; return <mesh key={j} position={[Math.cos(b) * 0.62, -0.1 + Math.sin(b) * 0.22, 0.29]}><circleGeometry args={[0.018 - j * 0.006, 12]} /><meshBasicMaterial color="#fff3b0" transparent opacity={0.6 - j * 0.25} toneMapped={false} /></mesh>; })}
       <Tinta g={estrelaG(5, 0.06, 0.026)} cor={["#ffd23f", "#9be7ff", "#ff8fb1"][i % 3]} p={[Math.cos(a) * 0.62, -0.1 + Math.sin(a) * 0.22, Math.sin(a) > 0 ? 0.3 : -0.3]} r={t * 3 + i} s={1 + Math.sin(t * 8 + i) * 0.2} brilho />
     </group>; })}</group>;
-  } else if (ouvindo && expr === "feliz") {
+  } else if ((ouvindo && expr === "feliz") || acao === "coracao") { // corações subindo (também na ação "coracao" do catálogo)
     painel = <>{[0, 1].map((i) => { const k = ciclo(t, 1.6, i * 0.5); return <Tinta key={i} g={coracaoG()} cor="#ff4d6d" p={[0.36 + Math.sin(k * 7) * 0.04 + i * 0.06, 0.25 + k * 0.4, 0.2]} s={Math.max(0.001, (0.8 + Math.sin(k * 12) * 0.08) * Math.min(1, k * 6))} op={1 - Math.max(0, k - 0.6) * 2.5} brilho />; })}</>;
   }
   if (!painel && !rosto) return null;

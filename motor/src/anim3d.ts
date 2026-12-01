@@ -21,6 +21,12 @@ export type Pose = {
   boca: Boca; silaba: number; falando: boolean;
   atraso: number; // movimento secundário (ponta do chapéu, pompom, cabelo)
   reage: Expr | null; desdeReacao: number; ouvindo: boolean; tique: string;
+  /** braço esticado (1 = normal) para a mão alcançar a cabeça nas ações do catálogo */
+  alcance?: number;
+  /** corpo inteiro girado em volta do quadril no plano da tela (deitado/caindo) */
+  rotZ?: number;
+  /** apoio desenhado junto do boneco (banco/cama) e a altura do quadril (fração, 1 = em pé) */
+  apoio?: "banco" | "cama"; quadrilFrac?: number;
 };
 
 const B = (a: number, f: number, c: number): Br => ({ a, f, c });
@@ -98,7 +104,7 @@ export function poseBoneco(e: EntradaPose): Pose {
     // agachar: coxa para a frente e joelho dobrando o dobro deixam o pé debaixo do quadril; o corpo desce junto
     const ag = N.agacha * 1.1;
     pE = N.pE.a + ag; jE = N.pE.j + ag * 2; pD = N.pD.a + ag; jD = N.pD.j + ag * 2;
-    pulo = N.pulo * 2 - 0.62 * (1 - Math.cos(ag));
+    pulo = N.pulo * 2 - 0.62 * (1 - Math.cos(ag)) + (N.quadril - 1) * 0.86; // quadril < 1: senta, ajoelha, deita
   }
   if (anda) { pE = Math.sin(fase) * amp; pD = -pE; const kj = 0.9 * (1 - rig * 0.85); jE = Math.max(0, -Math.sin(fase)) * kj; jD = Math.max(0, Math.sin(fase)) * kj; }
 
@@ -146,5 +152,7 @@ export function poseBoneco(e: EntradaPose): Pose {
     pulo, incl, quadril, resp, pernas: [{ a: pE, j: jE }, { a: pD, j: jD }], bracos, cab,
     expr, alegre, pisca, olhar, brow, enfase, raiva, boca, silaba, falando, atraso,
     reage, desdeReacao: reage ? (t + sem) % 1.4 : t, ouvindo: !!reage, tique,
+    alcance: N?.def.alcance ? 1 + (N.def.alcance - 1) * N.entra : undefined,
+    rotZ: N?.rotZ || undefined, apoio: N?.def.apoio, quadrilFrac: N?.quadril,
   };
 }

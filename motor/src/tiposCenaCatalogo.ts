@@ -3,8 +3,9 @@
 // mesma ficha: cena3d.tsx (3d, blocos, palito, cartao), cenas.tsx (papel, hibrido) e recorte.tsx (recorte).
 // Cada uma só traduz as unidades (onde fica a cabeça do boneco dela, quão longe a câmera precisa ficar).
 // O letreiro e o filtro vêm de tiposCenaVisual.tsx, por cima da cena já pronta.
-import type { Cena, Objeto } from "./tipos";
+import type { Cena, Objeto, Personagem } from "./tipos";
 import type { Cam } from "./camera";
+import { ONDA2 } from "./tiposCenaOnda2";
 
 type V3 = [number, number, number];
 
@@ -13,15 +14,21 @@ export type Entrada = "mola" | "digita" | "carimbo" | "desliza" | "queda" | "pis
 /** Desenho do letreiro (tiposCenaVisual.tsx). */
 export type ModeloLetreiro =
   | "titulo" | "tarja" | "contagem" | "citacao" | "pergunta" | "placar" | "manchete" | "checklist"
-  | "mitoVerdade" | "alerta" | "ranking" | "antesDepois" | "rota" | "data" | "misterio" | "nenhum";
+  | "mitoVerdade" | "alerta" | "ranking" | "antesDepois" | "rota" | "data" | "misterio" | "nenhum"
+  // onda 2
+  | "nome" | "sonho" | "telefone" | "celular" | "barras" | "pizza" | "contador" | "passos" | "receita" | "seta"
+  | "voceSabia" | "dica" | "erroAcerto" | "quiz" | "respostaQuiz" | "fim" | "continua" | "capitulo" | "creditos";
 /** Tratamento da imagem inteira (por cima do 3D, por baixo do letreiro). */
-export type Filtro = "cinema" | "sepia" | "silhueta" | "alerta" | "olho" | "velocidade" | "foco";
+export type Filtro = "cinema" | "sepia" | "silhueta" | "alerta" | "olho" | "velocidade" | "foco"
+  | "terremoto" | "sonho" | "pesadelo" | "iris" | "desfoca" | "congela";
 
 /** Um ator: quem = índice em cena.quem; x/z em metros do mundo 3D (de onde vai até onde ao longo da cena). */
 export type AtorDef = {
   quem: number;
-  /** se faltar esse personagem: "pula" (não aparece) ou "primeiro" (usa quem[0]) */
-  seFaltar?: "pula" | "primeiro";
+  /** se faltar esse personagem: "pula" (não aparece), "primeiro" (usa quem[0]) ou "figurante" (um da FIGURANTES) */
+  seFaltar?: "pula" | "primeiro" | "figurante";
+  /** figurante (índice em FIGURANTES): gente de fundo que não está no plano (multidão, plateia) */
+  figurante?: number;
   x: number | [number, number];
   z: number | [number, number];
   /** para onde olha (rad): 0 = para a câmera, PI/2 = para a direita, PI = de costas */
@@ -36,11 +43,17 @@ export type AtorDef = {
 /** Um objeto: "objeto" = cena.objeto; "a"/"b" = o lado da cena (se o lado tiver personagem, vira ator). */
 export type ObjDef = {
   qual: "objeto" | "a" | "b";
+  /** objeto quando a cena não disser (ex.: "telefone" no telefone tocando) */
+  padrao?: Objeto;
   x: number; y: number; z: number; escala: number;
   /** k (0..1 da cena) em que aparece e some */
   janela?: [number, number];
   /** cor do pedestal (sem pedestal = flutua) */
   pedestal?: string;
+  /** vibra (telefone tocando) */
+  treme?: boolean;
+  /** esteira: n cópias andando em x de "de" até "ate", "voltas" vezes na cena (linha de produção) */
+  esteira?: { n: number; de: number; ate: number; voltas: number };
 };
 
 /** Ponto da câmera em volta do alvo: ângulo (0 = de frente), distância e altura em metros do 3D, lente. */
@@ -55,6 +68,8 @@ export type Tomada = {
   /** linear, io (suave), out (chega e assenta), crash (zoom brusco em k 0.28–0.34), degraus (um passo por número da contagem) */
   curva?: "linear" | "io" | "out" | "crash" | "degraus";
   roll?: [number, number];
+  /** no papel, não força a vista de cima (close de verdade) */
+  livre?: boolean;
   /** sobe o ponto de mira (m do 3D): o personagem desce no quadro e sobra céu para o letreiro do topo */
   sobe?: number;
   /** câmera na mão mais forte (0 = sutil) */
@@ -78,14 +93,28 @@ export type DefTipo = {
   hora?: Cena["hora"];
   /** clarão branco em k (0..1) */
   flash?: number;
+  /** a cena para (quadro congelado) a partir de k (o "continua…") */
+  congelaEm?: number;
 };
+
+/** Gente de fundo (multidão, plateia, reação em grupo): variada e estável. */
+export const FIGURANTES: Personagem[] = [
+  { id: "fig0", pele: "#f1c7a3", cabelo: { cor: "#6b3a1e", estilo: "curto" }, roupa: "#2a9d8f", calca: "#264653", tipoRoupa: "camiseta" },
+  { id: "fig1", pele: "#8a5a3c", cabelo: { cor: "#1b1b1b", estilo: "cacheado" }, roupa: "#e76f51", calca: "#2b2d42", tipoRoupa: "camiseta" },
+  { id: "fig2", pele: "#d9a074", cabelo: { cor: "#c9a227", estilo: "longo" }, roupa: "#8e7dbe", calca: "#3d405b", tipoRoupa: "vestido" },
+  { id: "fig3", pele: "#f3d2b5", cabelo: { cor: "#3b2a20", estilo: "coque" }, roupa: "#f4a261", calca: "#2b2d42", tipoRoupa: "listrada", cor2: "#ffffff" },
+  { id: "fig4", pele: "#6e4630", cabelo: { cor: "#111111", estilo: "careca" }, roupa: "#457b9d", calca: "#1d3557", tipoRoupa: "terno", altura: 1.08 },
+  { id: "fig5", pele: "#e8b896", cabelo: { cor: "#a0522d", estilo: "cacheado" }, roupa: "#90be6d", calca: "#495057", tipoRoupa: "camiseta", altura: 0.85 },
+  { id: "fig6", pele: "#c68a62", cabelo: { cor: "#2a1a10", estilo: "longo" }, roupa: "#ef476f", calca: "#22223b", tipoRoupa: "camiseta" },
+  { id: "fig7", pele: "#f1c7a3", cabelo: { cor: "#d8d8d8", estilo: "curto" }, roupa: "#577590", calca: "#343a40", tipoRoupa: "camiseta", oculos: true, altura: 0.98 },
+];
 
 const PI = Math.PI;
 
 export const TIPOS_NOVOS: Record<string, DefTipo> = {
   closeDramatico: {
     atores: [{ quem: 0, x: 0, z: 0, rumo: 0, padrao: "parado" }],
-    tomadas: [{ alvo: "cabeca", de: { ang: 0.38, dist: 4.0, alt: 0.05, fov: 34 }, ate: { ang: 0.12, dist: 2.9, alt: -0.1, fov: 30 }, curva: "io", plano: "close" }],
+    tomadas: [{ alvo: "cabeca", de: { ang: 0.38, dist: 4.0, alt: 0.05, fov: 34 }, ate: { ang: 0.12, dist: 2.9, alt: -0.1, fov: 30 }, curva: "io", livre: true, plano: "close" }],
     letreiro: { modelo: "tarja", pos: "baixo", entrada: "desliza" }, filtro: "cinema",
   },
   deCostas: {
@@ -120,9 +149,9 @@ export const TIPOS_NOVOS: Record<string, DefTipo> = {
   top3: {
     atores: [{ quem: 0, x: -2.4, z: -0.2, rumo: 0.7, acao: "aponta" }],
     objetos: [
-      { qual: "objeto", x: 1.3, y: 0, z: -0.6, escala: 0.8, janela: [0.04, 1], pedestal: "#cd7f32" },
-      { qual: "objeto", x: -1.3, y: 0, z: -0.6, escala: 0.85, janela: [0.34, 1], pedestal: "#c0c7d0" },
-      { qual: "objeto", x: 0, y: 0, z: -0.6, escala: 1.0, janela: [0.64, 1], pedestal: "#ffd166" },
+      { qual: "objeto", x: 1.3, y: 0, z: -0.6, escala: 1.3, janela: [0.04, 1], pedestal: "#cd7f32" },
+      { qual: "objeto", x: -1.3, y: 0, z: -0.6, escala: 1.4, janela: [0.34, 1], pedestal: "#c0c7d0" },
+      { qual: "objeto", x: 0, y: 0, z: -0.6, escala: 1.6, janela: [0.64, 1], pedestal: "#ffd166" },
     ],
     tomadas: [
       { alvo: [1.3, 1.4, -0.6], de: { ang: -0.15, dist: 8.6, alt: 0.5, fov: 38 }, ate: { ang: -0.05, dist: 8.0, alt: 0.4, fov: 38 }, plano: "medio" },
@@ -158,23 +187,23 @@ export const TIPOS_NOVOS: Record<string, DefTipo> = {
   },
   cameraLenta: {
     atores: [{ quem: 0, x: 0, z: 0, rumo: 0, padrao: "pula" }],
-    tomadas: [{ alvo: "corpo", de: { ang: -0.95, dist: 5.4, alt: -0.3, fov: 38 }, ate: { ang: 0.65, dist: 4.8, alt: -0.3, fov: 38 }, curva: "linear", plano: "medio" }],
+    tomadas: [{ alvo: "corpo", de: { ang: -0.95, dist: 6.0, alt: -0.3, fov: 38 }, ate: { ang: 0.65, dist: 5.4, alt: -0.3, fov: 38 }, curva: "linear", sobe: 0.6, plano: "medio" }],
     letreiro: { modelo: "tarja", pos: "baixo", entrada: "desliza" }, filtro: "cinema", velocidade: 0.3,
   },
   perseguicao: {
     atores: [
-      { quem: 0, x: [-0.4, 3.0], z: 0.4, rumo: PI / 2, acao: "corre" },
-      { quem: 1, seFaltar: "pula", x: [-2.6, 1.2], z: -1.2, rumo: PI / 2, acao: "corre" },
+      { quem: 0, x: [-0.4, 3.0], z: -0.2, rumo: PI / 2, acao: "corre" },
+      { quem: 1, seFaltar: "pula", x: [-2.6, 1.2], z: 1.0, rumo: PI / 2, acao: "corre" },
     ],
     tomadas: [
       { alvo: "grupo", de: { ang: 0.12, dist: 6.2, alt: -0.5, fov: 42 }, ate: { ang: 0.18, dist: 6.0, alt: -0.5, fov: 42 }, tremor: 3, plano: "geral" },
-      { alvo: "grupo", de: { ang: 1.05, dist: 6.6, alt: -0.7, fov: 44 }, ate: { ang: 0.9, dist: 6.2, alt: -0.7, fov: 44 }, tremor: 3, plano: "medio" },
+      { alvo: "grupo", de: { ang: 0.6, dist: 6.6, alt: -0.6, fov: 44 }, ate: { ang: 0.48, dist: 6.2, alt: -0.6, fov: 44 }, tremor: 3, plano: "medio" },
     ],
     letreiro: { modelo: "titulo", pos: "topo", entrada: "desliza" }, filtro: "velocidade",
   },
   planoAereo: {
     atores: [{ quem: 0, x: [-1.2, 1.2], z: 0.6, rumo: PI / 2, acao: "anda" }],
-    tomadas: [{ alvo: [0, 0, -3], de: { ang: -0.35, dist: 9.5, alt: 10, fov: 46 }, ate: { ang: 0.3, dist: 8.5, alt: 8.5, fov: 44 }, curva: "linear", plano: "geral" }],
+    tomadas: [{ alvo: [0, 0.5, -5], de: { ang: -0.35, dist: 12, alt: 7.5, fov: 46 }, ate: { ang: 0.3, dist: 11, alt: 6.5, fov: 44 }, curva: "linear", plano: "geral" }],
     letreiro: { modelo: "titulo", pos: "topo", entrada: "queda" },
   },
   silhueta: {
@@ -210,6 +239,8 @@ export const TIPOS_NOVOS: Record<string, DefTipo> = {
     tomadas: [{ alvo: "cabeca", de: { ang: 0.2, dist: 4.2, alt: 0.2, fov: 38 }, ate: { ang: 0.12, dist: 3.4, alt: 0.1, fov: 36 }, curva: "out", roll: [0.1, 0.05], tremor: 2.5, sobe: 0.4, plano: "medio" }],
     letreiro: { modelo: "alerta", pos: "topo", entrada: "pisca" }, filtro: "alerta",
   },
+  // ---------------------------------------------------------------- onda 2 (fichas em tiposCenaOnda2.ts)
+  ...ONDA2,
 };
 
 export const defTipo = (tipo: string): DefTipo | undefined => TIPOS_NOVOS[tipo];
@@ -227,7 +258,8 @@ export const kReal = (c: Cena, k: number) => { const d = defTipo(c.tipo); return
 /** Número de partida da contagem regressiva ("numero": "3" → 3, 2, 1). */
 export const contagemDe = (c: Cena) => Math.max(1, Math.min(10, parseInt(String(c.numero || "").replace(/\D/g, "")) || 3));
 
-export type AtorTipo = { i: number; x: number; z: number; rumo: number; acao: string; anda: boolean; vx: number };
+/** fig: figurante (gente de fundo, i = -1) */
+export type AtorTipo = { i: number; x: number; z: number; rumo: number; acao: string; anda: boolean; vx: number; fig?: Personagem };
 export type ObjTipo = { qual: Objeto; x: number; y: number; z: number; escala: number; pedestal?: string; atraso: number; chave: string };
 
 /** Quem aparece e onde (em metros do 3D), no instante k da cena. null = não é tipo novo. */
@@ -235,14 +267,15 @@ export function arranjoTipo(c: Cena, k: number, nQuem: number, ladoPersonagem?: 
   const d = defTipo(c.tipo); if (!d) return null;
   const atores: AtorTipo[] = []; const objetos: ObjTipo[] = [];
   for (const a of d.atores) {
-    let i = a.quem;
-    if (i >= nQuem) { if ((a.seFaltar || "primeiro") === "pula" || nQuem === 0) continue; i = 0; }
+    let i = a.quem; let fig: Personagem | undefined = a.figurante !== undefined ? FIGURANTES[a.figurante % FIGURANTES.length] : undefined;
+    if (fig) i = -1;
+    else if (i >= nQuem) { const sf = a.seFaltar || "primeiro"; if (sf === "pula") continue; if (sf === "figurante" || nQuem === 0) { fig = FIGURANTES[i % FIGURANTES.length]; i = -1; } else i = 0; }
     let acao = a.acao || c.acao || a.padrao || "parado";
     if (a.fases) for (const [ac, k0] of a.fases) if (k >= k0) acao = ac;
     const x = val(a.x, k), z = val(a.z, k);
     const anda = acao === "anda" || acao === "corre";
     const vx = Array.isArray(a.x) ? a.x[1] - a.x[0] : 0;
-    atores.push({ i, x, z, rumo: a.rumo ?? 0, acao, anda, vx });
+    atores.push({ i, x, z, rumo: a.rumo ?? 0, acao, anda, vx, fig });
   }
   if (d.lados) {
     const placar = String(c.numero || "").match(/(\d+)\D+(\d+)/);
@@ -256,8 +289,10 @@ export function arranjoTipo(c: Cena, k: number, nQuem: number, ladoPersonagem?: 
   }
   (d.objetos || []).forEach((o, j) => {
     if (o.janela && (k < o.janela[0] || k >= o.janela[1])) return;
-    const qual = (o.qual === "a" ? c.a?.objeto || "bola" : o.qual === "b" ? c.b?.objeto || "trofeu" : c.objeto || "estrela") as Objeto;
-    objetos.push({ qual, x: o.x, y: o.y, z: o.z, escala: o.escala, pedestal: o.pedestal, atraso: 0, chave: "o" + j });
+    const qual = (o.qual === "a" ? c.a?.objeto || "bola" : o.qual === "b" ? c.b?.objeto || "trofeu" : c.objeto || o.padrao || "estrela") as Objeto;
+    if (o.esteira) { const e = o.esteira; for (let n = 0; n < e.n; n++) { const p = (k * e.voltas + n / e.n) % 1; objetos.push({ qual, x: lerp(e.de, e.ate, p), y: o.y, z: o.z, escala: o.escala * Math.min(1, p * 8, (1 - p) * 8), atraso: 1, chave: "e" + j + "_" + n }); } return; }
+    const tr = o.treme ? Math.sin(k * 900) * 0.05 * (Math.sin(k * 40) > 0 ? 1 : 0) : 0;
+    objetos.push({ qual, x: o.x + tr, y: o.y + Math.abs(tr) * 0.5, z: o.z, escala: o.escala, pedestal: o.pedestal, atraso: 0, chave: "o" + j });
   });
   return { atores, objetos };
 }
@@ -318,7 +353,7 @@ export function camTipo(c: Cena, k0: number, frame: number, atores: { x: number;
     const ch = Math.max(0, 1 - frame / 10); const e = ch * ch * 0.08;
     pos = [pos[0] + (pos[0] - alvo[0]) * e, pos[1] + (pos[1] - alvo[1]) * e, pos[2] + (pos[2] - alvo[2]) * e];
   }
-  return { pos, alvo, fov, roll, plano: tm.plano, livre: !!tm.pos }; // livre: posição fixa (o papel não força a vista de cima)
+  return { pos, alvo, fov, roll, plano: tm.plano, livre: !!tm.pos || !!tm.livre }; // livre: posição fixa (o papel não força a vista de cima)
 }
 
 /** Velocidade de passada (m/s do mundo) para quem anda/corre no tipo novo (cena3d usa para casar pés e chão). */

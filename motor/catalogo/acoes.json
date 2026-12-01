@@ -178,7 +178,10 @@
     "3d",
     "blocos",
     "palito",
-    "cartao"
+    "cartao",
+    "papel",
+    "hibrido",
+    "recorte"
    ],
    "parecido": "acena"
   },
@@ -288,7 +291,9 @@
    "pronto": [
     "3d",
     "blocos",
-    "recorte"
+    "recorte",
+    "papel",
+    "hibrido"
    ],
    "parecido": "corre"
   },
@@ -334,9 +339,514 @@
    "pronto": [
     "3d",
     "blocos",
-    "palito"
+    "palito",
+    "papel",
+    "hibrido",
+    "recorte"
    ],
    "parecido": "aponta"
+  },
+  {
+   "id": "relogio",
+   "nome": "Olha o relógio",
+   "dica": "atrasado, esperando",
+   "pronto": [
+    "3d",
+    "blocos"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "conta",
+   "nome": "Conta nos dedos",
+   "dica": "enumera, calcula",
+   "pronto": [
+    "3d",
+    "blocos"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "coracao",
+   "nome": "Faz coração com as mãos",
+   "dica": "amor, gratidão",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "abraca"
+  },
+  {
+   "id": "desespero",
+   "nome": "Segura a cabeça",
+   "dica": "desespero, deu tudo errado",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "chora"
+  },
+  {
+   "id": "apontacima",
+   "nome": "Aponta para cima",
+   "dica": "céu, algo no alto",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "aponta"
+  },
+  {
+   "id": "punho",
+   "nome": "Celebra com o punho",
+   "dica": "isso! conquista",
+   "pronto": "*",
+   "parecido": "comemora"
+  },
+  {
+   "id": "esconde",
+   "nome": "Se esconde",
+   "dica": "agachado com medo",
+   "pronto": "*",
+   "parecido": "treme"
+  },
+  {
+   "id": "espia",
+   "nome": "Espia ao longe",
+   "dica": "procura, mão na testa",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "violao",
+   "nome": "Toca violão",
+   "dica": "música (mímica)",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "danca"
+  },
+  {
+   "id": "rema",
+   "nome": "Rema",
+   "dica": "barco, de lado",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "puxa"
+  },
+  {
+   "id": "cava",
+   "nome": "Cava",
+   "dica": "pá, tesouro, plantar",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "empurra"
+  },
+  {
+   "id": "varre",
+   "nome": "Varre",
+   "dica": "limpeza, vassoura",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "cava"
+  },
+  {
+   "id": "mexe",
+   "nome": "Mexe a panela",
+   "dica": "cozinha",
+   "pronto": [
+    "3d",
+    "blocos"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "martela",
+   "nome": "Martela",
+   "dica": "conserta, constrói",
+   "pronto": [
+    "3d",
+    "blocos",
+    "recorte"
+   ],
+   "parecido": "luta"
+  },
+  {
+   "id": "oferece",
+   "nome": "Oferece",
+   "dica": "mão estendida, dá algo",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "aponta"
+  },
+  {
+   "id": "bate",
+   "nome": "Bate na porta",
+   "dica": "toc toc",
+   "pronto": [
+    "3d",
+    "blocos"
+   ],
+   "parecido": "acena"
+  },
+  {
+   "id": "lanca",
+   "nome": "Lança",
+   "dica": "arremessa, de lado",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "aponta"
+  },
+  {
+   "id": "puxa",
+   "nome": "Puxa",
+   "dica": "corda, força para trás",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "empurra"
+  },
+  {
+   "id": "carrega",
+   "nome": "Carrega peso",
+   "dica": "caixa nos braços",
+   "pronto": [
+    "3d",
+    "blocos",
+    "palito"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "peso",
+   "nome": "Levanta peso",
+   "dica": "academia, força",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "comemora"
+  },
+  {
+   "id": "nada",
+   "nome": "Nada",
+   "dica": "braçadas, de lado",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "corre"
+  },
+  {
+   "id": "voa",
+   "nome": "Voa",
+   "dica": "bate os braços, flutua",
+   "pronto": "*",
+   "parecido": "pula"
+  },
+  {
+   "id": "medita",
+   "nome": "Medita",
+   "dica": "flutua, olhos fechados",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "ora"
+  },
+  {
+   "id": "tropeca",
+   "nome": "Tropeça",
+   "dica": "quase cai, de lado",
+   "pronto": "*",
+   "parecido": "surpreso"
+  },
+  {
+   "id": "cumprimenta",
+   "nome": "Aperta a mão",
+   "dica": "cumprimento, acordo",
+   "pronto": [
+    "3d",
+    "blocos",
+    "papel",
+    "hibrido"
+   ],
+   "parecido": "acena"
+  },
+  {
+   "id": "senta",
+   "nome": "Senta",
+   "dica": "num banco",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "pensativo",
+   "nome": "Sentado pensando",
+   "dica": "mão no queixo, num banco",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "estuda",
+   "nome": "Sentado lendo",
+   "dica": "num banco, cabeça baixa",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "le"
+  },
+  {
+   "id": "dirige",
+   "nome": "Dirige",
+   "dica": "volante (mímica), sentado",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "relaxa",
+   "nome": "Senta no chão",
+   "dica": "pernas esticadas, descansa",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "deita",
+   "nome": "Deita",
+   "dica": "no chão, relaxado",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "cochila"
+  },
+  {
+   "id": "dorme",
+   "nome": "Deitado dormindo",
+   "dica": "na cama",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "cochila"
+  },
+  {
+   "id": "ajoelha",
+   "nome": "Ajoelha",
+   "dica": "de joelhos, mãos juntas",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "ora"
+  },
+  {
+   "id": "cai",
+   "nome": "Cai",
+   "dica": "tomba no chão",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "tropeca"
+  },
+  {
+   "id": "agacha",
+   "nome": "Agacha",
+   "dica": "abaixa, observa",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "esconde"
+  },
+  {
+   "id": "corda",
+   "nome": "Pula corda",
+   "dica": "exercício",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "pula"
+  },
+  {
+   "id": "alonga",
+   "nome": "Alonga",
+   "dica": "braço por cima, inclina",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "espreguica"
+  },
+  {
+   "id": "chama",
+   "nome": "Chama com a mão",
+   "dica": "vem cá",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "acena"
+  },
+  {
+   "id": "beijo",
+   "nome": "Manda beijo",
+   "dica": "carinho",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "abraca"
+  },
+  {
+   "id": "vergonha",
+   "nome": "Tapa o rosto de vergonha",
+   "dica": "tímido, sem graça",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "chora"
+  },
+  {
+   "id": "roi",
+   "nome": "Rói a unha",
+   "dica": "nervoso, ansioso",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "treme"
+  },
+  {
+   "id": "suor",
+   "nome": "Enxuga o suor",
+   "dica": "calor, cansaço, ufa",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "triste"
+  },
+  {
+   "id": "escuta",
+   "nome": "Escuta com a mão na orelha",
+   "dica": "o quê? ouvir",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "pensa"
+  },
+  {
+   "id": "foto",
+   "nome": "Tira foto",
+   "dica": "câmera (mímica)",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "aponta"
+  },
+  {
+   "id": "tambor",
+   "nome": "Toca tambor",
+   "dica": "música, ritmo",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "danca"
+  },
+  {
+   "id": "rege",
+   "nome": "Rege a orquestra",
+   "dica": "maestro",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "conjura"
+  },
+  {
+   "id": "magica",
+   "nome": "Faz mágica",
+   "dica": "mágico, varinha",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "conjura"
+  },
+  {
+   "id": "assobia",
+   "nome": "Assobia",
+   "dica": "despreocupado",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "cheira",
+   "nome": "Cheira",
+   "dica": "cheiro bom, comida",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "parado"
+  },
+  {
+   "id": "tamanho",
+   "nome": "Mostra o tamanho",
+   "dica": "desse tamanho!",
+   "pronto": [
+    "3d"
+   ],
+   "parecido": "surpreso"
   }
  ]
 }

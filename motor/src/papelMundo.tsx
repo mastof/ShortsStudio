@@ -185,7 +185,7 @@ const objCache = new Map<string, THREE.Object3D>();
 /** Objeto-destaque do papercraft: um cartão impresso (não uma peça de plástico), com borda de corte. */
 export function objetoPapel(gl: THREE.WebGLRenderer, qual: string): { obj: THREE.Object3D; alt: number } {
   // objetos descritos por dados (objetosCatalogo.ts): uma peça de cartolina por forma, empilhadas
-  if (!(qual in FORMAS_OBJ) && temObjetoCat(qual)) return objetoPapelCat(qual, (pts, cor, seed, holes) => makeCard(pts, opc(papelDe(gl), seed, paintFlat(cor, "#3a291c", { speckle: true, shadeAmt: 0.3 }), { back: "mirror", contact: { amount: 0, height: 0.1 }, pxPerUnit: 260, folds: [], edgeWidth: 0.022, holes })));
+  if (!(qual in FORMAS_OBJ) && temObjetoCat(qual)) return objetoPapelCat(qual, (pts, cor, seed, holes, esp) => makeCard(pts, opc(papelDe(gl), seed, paintFlat(cor, "#3a291c", { speckle: true, shadeAmt: 0.3 }), { back: "mirror", contact: { amount: 0, height: 0.1 }, pxPerUnit: 260, folds: [], edgeWidth: 0.022, holes, thickness: esp ?? ESP })));
   const chave = qual in FORMAS_OBJ ? qual : "estrela";
   const f = FORMAS_OBJ[chave];
   if (!objCache.has(chave)) {

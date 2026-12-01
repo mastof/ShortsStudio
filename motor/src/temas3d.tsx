@@ -98,9 +98,10 @@ export const TEMAS_3D: Partial<Record<Estilo, Tema3D>> = {
   "3d": { Boneco: (p) => <Boneco3DCartoon {...p} />, ...MUNDO_RICO },
   // Blocos: só o personagem principal é de blocos; os outros e o mundo são 3D cartoon
   // Palito: todos os personagens são bonecos palito (rig com IK e animação por mola/atraso), no mesmo mundo rico
-  palito: { Boneco: (p) => <BonecoPalito {...p} />, ...MUNDO_RICO },
+  // (cabeça do rig do palito: quadril 0,56 + coluna 0,20 + pescoço 0,15 + raio 0,33 ≈ 1,24 m)
+  palito: { Boneco: (p) => <BonecoPalito {...p} />, ...MUNDO_RICO, cabecaY: 1.24 },
   // Cartão 2.5D: bonecos 2D desenhados (rig do palito projetado num cartão) no mesmo mundo rico; também no hospital
-  cartao: { Boneco: (p) => <BonecoCartao {...p} />, ...MUNDO_RICO, cabecaY: 1.62 },
+  cartao: { Boneco: (p) => <BonecoCartao {...p} />, ...MUNDO_RICO, cabecaY: 1.24 },
   blocos: { Boneco: BonecoBlocos, BonecoOutros: (p) => <Boneco3DCartoon {...p} />, ...MUNDO_RICO },
 };
 void KIT_DESENHO; // kit de desenho sem textura, guardado

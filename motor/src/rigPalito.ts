@@ -21,7 +21,8 @@ export type Rot = [number, number, number];
 export const OSSO = { quadrilY: 0.56, largQuadril: 0.1, coxa: 0.26, canela: 0.25, tornozelo: 0.05, coluna: 0.2, peito: 0.2, largOmbro: 0.17, braco: 0.21, antebraco: 0.19, cabecaR: 0.36 };
 
 export type RigPose = {
-  raiz: { y: number; escY: number; escXZ: number };
+  /** rotZ: corpo inteiro girado em volta do quadril (deita, cai); apoio: banco/cama desenhado junto */
+  raiz: { y: number; escY: number; escXZ: number; rotZ?: number; apoio?: "banco" | "cama"; assento?: number };
   quadril: { x: number; y: number; z: number; rot: Rot };
   coluna: Rot; peito: Rot; cabeca: Rot;
   ombro: [Rot, Rot]; braco: [Rot, Rot]; antebraco: [Rot, Rot]; mao: [Rot, Rot];
@@ -82,7 +83,7 @@ export function rigPalito(e: EntradaRig): RigPose {
   let coluna: Rot = [0, 0, 0], peito: Rot = [0, 0, 0], cabeca: Rot = [rosto.cab.x, rosto.cab.y, rosto.cab.z];
   let ombro: [Rot, Rot] = [[0, 0, 0], [0, 0, 0]];
   let pes: [[number, number, number, number], [number, number, number, number]] = [[L.largQuadril + 0.02, 0, 0.02, 0], [-L.largQuadril - 0.02, 0, -0.03, 0]]; // x, y, z (no chão), inclinação do pé
-  let raizY = 0, escY = 1, escXZ = 1;
+  let raizY = 0, escY = 1, escXZ = 1, rotZ = 0, apoio: "banco" | "cama" | undefined, assento = 0;
   let bE: Br, bD: Br, bEatr: Br, bDatr: Br; // braço agora e braço "um pouco antes" (para cotovelo/mão atrasados)
   const falando = rosto.falando || (e.fala > 0.05 && (acao === "parado" || acao === "fala"));
 
@@ -259,11 +260,14 @@ export function rigPalito(e: EntradaRig): RigPose {
         peito = [peito[0] + N.incl * 0.4, peito[1] + N.giro * 0.5, peito[2] + N.lado * 0.4];
         ombro = [[0, 0, ombro[0][2] + N.ombros * 0.25], [0, 0, ombro[1][2] - N.ombros * 0.25]];
         raizY = N.pulo * 1.75; hipY -= N.agacha * 0.17;
+        // senta/ajoelha/deita: o quadril desce; deitado, o corpo inteiro gira em volta dele e as pernas ficam esticadas
+        hipY -= (1 - N.quadril) * L.quadrilY; rotZ = N.rotZ; apoio = N.def.apoio; assento = hipY - (apoio === "cama" ? 0.12 : 0.05);
+        const livre = Math.abs(N.rotZ) > 0.3;
         // perna levantada: o pé vai para onde a coxa (a) e o joelho (j) mandam; perna parada fica plantada
         ([N.pE, N.pD] as const).forEach((pn, i) => {
-          if (Math.abs(pn.a) < 0.02 && pn.j < 0.02) return;
+          if (!livre && Math.abs(pn.a) < 0.02 && pn.j < 0.02) return;
           const y = hipY - 0.02 - (L.coxa * Math.cos(pn.a) + L.canela * Math.cos(pn.a - pn.j)) - L.tornozelo;
-          pes[i] = [pes[i][0], Math.max(0, y), L.coxa * Math.sin(pn.a) + L.canela * Math.sin(pn.a - pn.j), y > 0.01 ? -0.3 * Math.sign(pn.a) : 0];
+          pes[i] = [pes[i][0], livre ? y : Math.max(0, y), L.coxa * Math.sin(pn.a) + L.canela * Math.sin(pn.a - pn.j), y > 0.01 ? -0.3 * Math.sign(pn.a) : 0];
         });
         break;
       }
@@ -280,7 +284,7 @@ export function rigPalito(e: EntradaRig): RigPose {
   });
 
   return {
-    raiz: { y: raizY, escY, escXZ },
+    raiz: { y: raizY, escY, escXZ, rotZ, apoio, assento },
     quadril: { x: hipX, y: hipY, z: hipZ, rot: hipRot },
     coluna, peito, cabeca, ombro,
     braco: [rotBraco(bE, ladoE), rotBraco(bD, ladoD)],

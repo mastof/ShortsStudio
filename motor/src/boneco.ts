@@ -3,6 +3,7 @@
 // então o boneco fica inteiro em qualquer vista (frente, 3/4, lado, costas) e em qualquer ação.
 // Tela de desenho: 600 x 1000, sola dos pés em y = 975.
 import { poseAcao, bracoNaTela, frente2DNaTela } from "./acoesCatalogo";
+import { desenharApoio2D } from "./apoioAcao";
 export type Vista = "frente" | "tres4" | "lado" | "costas";
 export type Expressao = "feliz" | "neutro" | "triste" | "surpreso" | "bravo" | "pensando" | "dormindo" | "rindo";
 /** Ações conhecidas pelo boneco 2D: as do catálogo (motor/catalogo/acoes.json) mais "fala". */
@@ -83,13 +84,16 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   // ação do catálogo neutro (acoesCatalogo.ts): o braço 3D é projetado na vista do cartão (de frente o "abre"
   // aparece, de lado o "levanta para a frente"); o corpo inclina para onde dá para ver naquela vista
   const N = poseAcao(acao, t);
-  let kE = [1, 1], kD = [1, 1], joelhoE = 0, joelhoD = 0, cabDesce = 0, ombroSobe = 0;
+  let encurta = 0, kE = [1, 1], kD = [1, 1], joelhoE = 0, joelhoD = 0, cabDesce = 0, ombroSobe = 0;
   if (N) {
     const v = vista === "costas" ? "frente" : vista, deLado = vista === "lado" || vista === "tres4";
     const e = (!deLado && frente2DNaTela(N, 0)) || bracoNaTela(N.bE, -1, v), d = (!deLado && frente2DNaTela(N, 1)) || bracoNaTela(N.bD, 1, v);
     bracoE = e.ang; cotoveloE = e.cotovelo; kE = [e.k1, e.k2];
     bracoD = d.ang; cotoveloD = d.cotovelo; kD = [d.k1, d.k2];
     pulo = N.pulo * 610; agacha = N.agacha * 110 + (deLado ? 0 : Math.max(0, N.incl) * 40);
+    // quadril baixo (senta, ajoelha, deita): de lado as pernas dobram para a frente; de frente elas encurtam (escorço)
+    const queda = (1 - N.quadril) * 150 * alt, deitado = Math.abs(N.rotZ) > 0.3;
+    if (deitado) pulo -= queda - Math.abs(Math.sin(N.rotZ)) * 55; else if (deLado) pulo -= queda; else encurta = queda;
     incl = deLado ? N.incl * (vista === "lado" ? 1 : 0.7) + N.lado * 0.3 : N.lado;
     cabecaInc = deLado ? N.cab.x * 0.8 + N.cab.z * 0.3 : -N.cab.z + N.cab.y * 0.35;
     cabDesce = deLado ? 0 : N.cab.x * 45 + Math.max(0, N.incl) * 30; ombroSobe = N.ombros * 16;
@@ -97,7 +101,7 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
     else { pernaE = N.pE.a * 0.25; pernaD = -N.pD.a * 0.25; }
   }
 
-  const H = 975, pernaComp = 150 * alt - agacha * 0.5, troncoAlt = 190 * alt;
+  const H = 975, pernaComp = 150 * alt - agacha * 0.5 - encurta, troncoAlt = 190 * alt;
   const quadrilY = H - pernaComp - pulo + agacha * 0.3;
   const ombroY = quadrilY - troncoAlt + resp * 0.3;
   const cx = 300;
@@ -107,7 +111,10 @@ export function desenharBoneco(ctx: CanvasRenderingContext2D, p: Pecas, pose: Po
   const tinta = (lw = contorno) => { if (lw > 0) { ctx.strokeStyle = TINTA; ctx.lineWidth = lw; ctx.stroke(); } };
   const pinta = (cor: string) => { ctx.fillStyle = cor; ctx.fill(); };
 
+  if (N?.def.apoio) desenharApoio2D(ctx, N.def.apoio, cx, H, N.def.apoio === "cama" ? H - 70 : quadrilY + 28, contorno, vista === "lado" || vista === "tres4");
   ctx.translate(cx, H); ctx.rotate(incl); ctx.translate(-cx, -H);
+  // corpo inteiro girado em volta do quadril (deita, cai); encolhe um pouco para caber deitado na tela de 600 px
+  if (N && N.rotZ) { const kz = 1 - 0.3 * Math.abs(Math.sin(N.rotZ)); ctx.translate(cx, quadrilY); ctx.rotate(-N.rotZ); ctx.scale(kz, kz); ctx.translate(-cx, -quadrilY); }
 
   // ---------- membros
   const membro = (x: number, y: number, ang: number, comp: number, larg: number, cor: string, cotov = 0, ponta?: (x: number, y: number) => void, k = [1, 1]) => {

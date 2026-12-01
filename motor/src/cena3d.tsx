@@ -32,6 +32,7 @@ import { cameraCena, type Cam } from "./camera";
 import { Letreiros, Acabamento } from "./cenas";
 import { ambiente, PELES, misturar } from "./estilos";
 import { lerp, aleatorio } from "./tempo";
+import { rumoDaAcao, pedeCorpoInteiro } from "./acoesCatalogo";
 import type { Cena, Personagem, Palavra, Objeto, Lugar, Estilo } from "./tipos";
 import { arranjoTipo, camTipo, velTipo, atrasoObjetos, UNID_3D } from "./tiposCenaCatalogo";
 
@@ -202,7 +203,7 @@ const EstrelasPiscando: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- tomadas
-type Ator = { i: number; x: number; z: number; rumo: number; acao: string; alt: number; hy: number };
+type Ator = { i: number; x: number; z: number; rumo: number; acao: string; alt: number; hy: number; fig?: Personagem };
 const cabeca = (a: Ator): V3 => [a.x, a.hy, a.z];
 const frente = (a: Ator, k = 0.62): [number, number] => { const fx = Math.sin(a.rumo) * k, fz = Math.cos(a.rumo) * k + (1 - k); const n = Math.hypot(fx, fz) || 1; return [fx / n, fz / n]; };
 type Tom = (kk: number) => Cam;
@@ -223,6 +224,8 @@ const ombro = (fala: Ator, ouve: Ator): Tom => (kk) => {
   return { pos: [h[0] + fx * d + px * 1.0, h[1] + 0.3, h[2] + fz * d + pz * 1.0], alvo: [hf[0], hf[1] - 0.2, hf[2]], fov: 36 };
 };
 const seguir = (a: Ator): Tom => () => ({ pos: [a.x - 0.3, 1.5 * a.alt, a.z + 4.8], alvo: [a.x + 0.35, 1.1 * a.alt, a.z], fov: 40 });
+// corpo inteiro (senta, deita, ajoelha): câmera de frente, à meia altura, acima da grama
+const inteiro = (a: Ator): Tom => (kk) => ({ pos: [a.x + lerp(0.5, -0.3, kk), 1.35, a.z + 4.6], alvo: [a.x, 0.62 * a.alt, a.z], fov: 42 });
 const lateral = (a: Ator): Tom => (kk) => ({ pos: [a.x - 2.6 + kk * 0.6, 0.95, a.z + 3.6], alvo: [a.x + 0.3, 1.2 * a.alt, a.z], fov: 42 });
 
 export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras: Palavra[]; dur: number; estilo?: Estilo }> = ({ c, personagens, palavras, dur, estilo = "3d" }) => {
@@ -255,12 +258,12 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
       ? <Boneco key={i} per={per[l.personagem]} x={i ? 1 : -1} z={0} rumo={i ? -0.35 : 0.35} acao="parado" t={t} fala={0} escala={1} pose={{ semente: i * 5 }} />
       : ped(i ? 1 : -1, 0, i ? "#ef476f" : "#118ab2", 4 + i * 10, <group scale={0.65}><ObjetoDestaque qual={(l?.objeto || (i ? "planeta" : "estrela")) as Objeto} giro={giro} /></group>, i)); break;
     case "linhaDoTempo": { const n = Math.max(2, (c.anos || []).slice(0, 4).length); extra = Array.from({ length: n }, (_, i) => ped(-4.5 + (9 * i) / (n - 1), -0.5, "#f4a261", Math.round(dur * (i / n)), <group scale={0.5}><ObjetoDestaque qual={i === n - 1 ? "trofeu" : "relogio"} giro={giro} /></group>, i)); A(0, lerp(-4.5, 4.5, k), 1.0, 1.1, "anda"); break; }
-    case "acao": { const move = !c.acao || c.acao === "anda" || c.acao === "corre"; A(0, move ? lerp(-2.2, 2.2, k) : 0, 0.3, move ? 1.1 : 0, c.acao || "corre"); break; }
+    case "acao": { const move = !c.acao || c.acao === "anda" || c.acao === "corre"; A(0, move ? lerp(-2.2, 2.2, k) : 0, 0.3, move ? 1.1 : rumoDaAcao(c.acao), c.acao || "corre"); break; }
     case "final": if (quem[1]) { A(0, -0.6, 0, 0.25, "acena"); A(1, 0.6, -0.2, -0.25, "acena"); } else A(0, 0, 0, 0, "acena"); break;
   }
   // tipos novos (tiposCenaCatalogo.ts): atores e objetos vêm da ficha
   const arrT = arranjoTipo(c, k, quem.length, (id) => quem.indexOf(id));
-  if (arrT) { arrT.atores.forEach((a) => A(a.i, a.x, a.z, a.rumo, a.acao)); const atr = atrasoObjetos(c, dur);
+  if (arrT) { arrT.atores.forEach((a) => { if (!a.fig) A(a.i, a.x, a.z, a.rumo, a.acao); else { const alt = a.fig.altura ?? 1; atores.push({ i: -1, x: a.x, z: a.z, rumo: a.rumo, acao: a.acao, alt, hy: (tema.cabecaY ?? 1.94) * alt, fig: a.fig }); } }); const atr = atrasoObjetos(c, dur);
     extra = arrT.objetos.map((o, j) => { const at = o.atraso || atr[+o.chave.slice(1)] || 3; const filho = <group scale={o.escala}><ObjetoDestaque qual={o.qual} giro={giro + j} /></group>;
       return o.pedestal ? ped(o.x, o.z, o.pedestal, at, filho, j) : <Peca key={j} x={o.x} y={1.25 + o.y + Math.sin(frame / 12) * 0.08} z={o.z} atraso={at}>{filho}</Peca>; }); }
 
@@ -272,7 +275,7 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
     case "fala": lista = [[geral(fa.x), close(fa), medio(atores)], [medio(atores), close(fa), orbita(fa)], [baixo(fa), close(fa), alto(fa)]][v]; break;
     case "dialogo": if (ou) lista = [[medio(atores), ombro(fa, ou), close(ou)], [ombro(fa, ou), close(fa), ombro(ou, fa)], [close(fa), ombro(fa, ou), medio(atores)]][v]; break;
     case "lugar": lista = v === 1 ? [geral(fa.x), lateral(fa)] : [geral(fa.x), seguir(fa)]; break;
-    case "acao": lista = fa.acao === "anda" || fa.acao === "corre" ? [seguir(fa), lateral(fa), geral(fa.x)] : [baixo(fa), close(fa), orbita(fa)]; break;
+    case "acao": lista = fa.acao === "anda" || fa.acao === "corre" ? [seguir(fa), lateral(fa), geral(fa.x)] : pedeCorpoInteiro(fa.acao) ? [inteiro(fa), orbita(fa)] : [baixo(fa), close(fa), orbita(fa)]; break;
     case "linhaDoTempo": lista = [seguir(fa), lateral(fa)]; break;
     case "virada": lista = [close(fa, 0.14), baixo(fa)]; break;
     case "objeto": lista = [(kk) => ({ pos: [-0.35 + kk * 0.3, 1.9, 4.9], alvo: [-0.35, 1.2, 0.2], fov: 40 }), close(fa)]; break;
@@ -306,7 +309,7 @@ export const CenaView3D: React.FC<{ c: Cena; personagens: Personagem[]; palavras
             {extra}
             {atores.map((a, idx) => {
               const fala = falante(a.i);
-              return <Boneco key={idx} per={P(a.i)} x={a.x} z={a.z} rumo={a.rumo} acao={a.acao} t={t + idx * 0.37} fala={0} escala={1}
+              return <Boneco key={idx} per={a.fig || P(a.i)} x={a.x} z={a.z} rumo={a.rumo} acao={a.acao} t={t + idx * 0.37} fala={0} escala={1}
                 pose={{ boca: fala ? b.boca : "fecha", silaba: b.silaba, ouvindo: !fala && c.tipo === "dialogo", semente: idx * 3 + quem.length,
                   vel: c.tipo === "lugar" ? (5 * fps) / Math.max(1, dur) : c.tipo === "linhaDoTempo" ? (9 * fps) / Math.max(1, dur) : c.tipo === "acao" && (a.acao === "anda" || a.acao === "corre") ? (4.4 * fps) / Math.max(1, dur) : velTipo(c, idx, dur, fps) }} />;
             })}

@@ -15,6 +15,7 @@ import type { Lugar } from "./tipos";
 import { aleatorio } from "./tempo";
 import { MundoReceita, temReceita } from "./lugaresMontador";
 import { receitaInterna } from "./lugaresCatalogo";
+import { BosqueGLB } from "./arvoresGLB";
 
 export type V3 = [number, number, number];
 export type Cam3 = { pos: V3; alvo: V3; fov: number; roll?: number };
@@ -449,6 +450,7 @@ export const MundoLowPoly: React.FC<{ lugar: Lugar; hora: Hora; est: Estacao; ca
         <Luzes hora={hora} lugar={lugar} noite={noite} />
         {!sala && !fundo ? null : null}
         <CamadaCtx.Provider value={{ camada, zCorte, frente: false }}>
+          {fundo && (lugar === "floresta" || lugar === "campo") && <BosqueGLB especies={lugar === "floresta" ? ["pinheiro", "carvalho", "betula"] : ["carvalho", "bordo", "cerejeira"]} n={5} z={[-18, -8]} x={12} alt={[4, 6]} t={t} est={est} estilo="lowpoly" semente={lugar.length + 2} />}{/* árvores do tree.js */}
           {temReceita(lugar) ? (fundo ? <MundoReceita lugar={lugar} modo="recorte" tecnica="recorte" hora={hora} est={est} t={t} luzes={false} /> : null) : sala ? <SalaInterna lugar={lugar} sala={sala} noite={noite} t={t} /> : <Exterior lugar={lugar} est={est} noite={noite} t={t} />}
           {bancada && <Bancada p={bancada} cor={lugar === "hospital" ? "#c8d2d6" : lugar === "estacao" ? "#5a6478" : "#6e5644"} />}
         </CamadaCtx.Provider>

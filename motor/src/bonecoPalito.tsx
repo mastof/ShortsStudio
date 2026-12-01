@@ -17,6 +17,9 @@ import { Reacao3D } from "./reacao3d";
 import { CabeloPalito } from "./cabeloPalito";
 import { Desenhado, geoBigode, geoBarba } from "./desenho25d";
 import { rigPalito, OSSO, type Rot, type RigPose } from "./rigPalito";
+import { Apoio3D } from "./apoioAcao";
+import { tamNaMao } from "./objetosCatalogo";
+import { Objeto3DCat } from "./objetosDesenho";
 
 const BRANCO = "#f3f2ee";
 const matCorpo = new THREE.MeshPhysicalMaterial({ color: BRANCO, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.6 });
@@ -266,7 +269,7 @@ export const BonecoPalito: React.FC<{ per: Personagem; x: number; z: number; rum
       case "tubo": return <group position={[0, -0.06, 0.05]} rotation={[1.1, 0, 0.3]}><mesh material={mat("#2fa05a", true, 0.4)}><cylinderGeometry args={[0.035, 0.04, 0.2, 10]} /></mesh><mesh position={[0, -0.12, 0]} material={mat("#ffffff", true)}><cylinderGeometry args={[0.018, 0.03, 0.05, 8]} /></mesh><mesh position={[0, 0.11, 0]} scale={[0.04, 0.012, 0.02]} geometry={geo.bola} material={mat("#2fa05a", true)} /><mesh position={[0, -0.16, 0]} scale={0.022} geometry={geo.bola} material={verdeUV(0.35)} /></group>;
       case "caneta": return <group position={[0, -0.05, 0.04]} rotation={[1.3, 0, -0.4]}><mesh material={mat("#2f6fd6", true, 0.3)}><cylinderGeometry args={[0.012, 0.012, 0.18, 8]} /></mesh><mesh position={[0, 0.1, 0]} material={mat("#c0c4cc", true, 0.2)}><coneGeometry args={[0.012, 0.03, 8]} /></mesh>{brilho_ > 0 && [0.02, -0.04, 0.06].map((yy, k) => <mesh key={k} position={[0.01, yy, 0.01]} scale={[0.018, 0.026, 0.016]} geometry={geo.bola} material={verdeUV(brilho_)} />)}</group>;
       case "xicara": return <group position={[0, -0.07, 0.06]}><mesh material={mat("#f4f1ea", false, 0.3)}><cylinderGeometry args={[0.055, 0.045, 0.1, 18]} /></mesh><mesh position={[0, 0.045, 0]} rotation={[Math.PI / 2, 0, 0]} material={mat("#5a3a22", false, 0.2)}><circleGeometry args={[0.05, 18]} /></mesh><mesh position={[0.065, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={mat("#f4f1ea", false, 0.3)}><torusGeometry args={[0.025, 0.008, 6, 12]} /></mesh>{brilho_ > 0 && [[0.03, 0.01, 0.045], [-0.025, -0.02, 0.048], [0.0, 0.03, 0.05]].map((q, k) => <mesh key={k} position={q as [number, number, number]} scale={[0.022, 0.02, 0.006]} geometry={geo.bola} material={verdeUV(brilho_)} />)}</group>;
-      default: return null;
+      default: { const m = tamNaMao(o); return m ? <group position={[0, -0.06 - m * 0.3, 0.07]} scale={m / 1.2}><Objeto3DCat id={o} /></group> : null; } // objetos do catálogo que cabem na mão
     }
   };
   const extras = per.extras || [];
@@ -332,6 +335,8 @@ export const BonecoPalito: React.FC<{ per: Personagem; x: number; z: number; rum
   return (
     <group position={[x, R.raiz.y * alt, z]} rotation={[0, rumo, 0]} scale={[alt * R.raiz.escXZ, alt * R.raiz.escY, alt * R.raiz.escXZ]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[R.quadril.x * 0.5, 0.01 - R.raiz.y, R.quadril.z * 0.5]} scale={1 - Math.min(0.5, R.raiz.y)}><circleGeometry args={[0.3, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.2} depthWrite={false} /></mesh>
+      {R.raiz.apoio && <group position={[0, -R.raiz.y, 0]}><Apoio3D tipo={R.raiz.apoio} assento={R.raiz.assento ?? 0.25} /></group>}
+      <group position={[R.quadril.x, R.quadril.y, 0]} rotation={[0, 0, R.raiz.rotZ ?? 0]}><group position={[-R.quadril.x, -R.quadril.y, 0]}>{/* corpo inteiro gira em volta do quadril (deita, cai) */}
       <group position={[R.quadril.x, R.quadril.y, R.quadril.z]} rotation={[0, R.quadril.rot[1], 0]}>{pernaLado(0)}{pernaLado(1)}</group>
       <group position={[R.quadril.x, R.quadril.y, R.quadril.z]} rotation={E(R.quadril.rot)}>
         <mesh position={[0, 0.03, 0]} scale={[0.16, 0.11, 0.125]} castShadow geometry={geo.bola} material={roupa(V.coxa)} />
@@ -381,6 +386,7 @@ export const BonecoPalito: React.FC<{ per: Personagem; x: number; z: number; rum
           </group>
         </group>
       </group>
+      </group></group>
     </group>
   );
 };

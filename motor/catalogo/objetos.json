@@ -59,7 +59,15 @@
    "id": "chave",
    "nome": "chave",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "moeda"
   },
   {
    "id": "bola",
@@ -77,31 +85,71 @@
    "id": "bandeira",
    "nome": "bandeira",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "estrela"
   },
   {
    "id": "casa",
    "nome": "casa",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "presente"
   },
   {
    "id": "arvore",
    "nome": "arvore",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "estrela"
   },
   {
    "id": "carro",
    "nome": "carro",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "foguete"
   },
   {
    "id": "barco",
    "nome": "barco",
    "dica": "",
-   "pronto": "*"
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "blocos",
+    "palito",
+    "cartao"
+   ],
+   "parecido": "foguete"
   },
   {
    "id": "computador",
@@ -540,6 +588,354 @@
     "cartao"
    ],
    "parecido": "coracao"
+  },
+  {
+   "id": "cachorro",
+   "nome": "cachorro",
+   "dica": "animal de estimação, amigo, lealdade",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "peixe"
+  },
+  {
+   "id": "gato",
+   "nome": "gato",
+   "dica": "animal de estimação, curiosidade",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "peixe"
+  },
+  {
+   "id": "passaro",
+   "nome": "passarinho",
+   "dica": "natureza, liberdade, manhã",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "peixe"
+  },
+  {
+   "id": "abelha",
+   "nome": "abelha",
+   "dica": "natureza, trabalho, mel",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "peixe"
+  },
+  {
+   "id": "guitarra",
+   "nome": "violão",
+   "dica": "música, show, canção",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "estrela"
+  },
+  {
+   "id": "microfone",
+   "nome": "microfone",
+   "dica": "fala, show, entrevista, podcast",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "telefone"
+  },
+  {
+   "id": "bicicleta",
+   "nome": "bicicleta",
+   "dica": "passeio, exercício, cidade",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "carro"
+  },
+  {
+   "id": "trem",
+   "nome": "trem (locomotiva)",
+   "dica": "viagem, história, ferrovia",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "carro"
+  },
+  {
+   "id": "onibus",
+   "nome": "ônibus",
+   "dica": "escola, cidade, transporte",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "carro"
+  },
+  {
+   "id": "navio",
+   "nome": "navio",
+   "dica": "viagem pelo mar, porto, cruzeiro",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "barco"
+  },
+  {
+   "id": "microscopio",
+   "nome": "microscópio",
+   "dica": "ciência, laboratório, micróbios",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "lupa"
+  },
+  {
+   "id": "tubo_ensaio",
+   "nome": "tubo de ensaio",
+   "dica": "química, experimento, laboratório",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "vacina"
+  },
+  {
+   "id": "cerebro",
+   "nome": "cérebro",
+   "dica": "mente, ideia, memória, inteligência",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "lampada"
+  },
+  {
+   "id": "dna",
+   "nome": "DNA",
+   "dica": "genética, herança, biologia",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "atomo"
+  },
+  {
+   "id": "oculos",
+   "nome": "óculos",
+   "dica": "ler, ver melhor, inteligente",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "lupa"
+  },
+  {
+   "id": "chapeu",
+   "nome": "cartola",
+   "dica": "mágica, elegância, século 19",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "coroa"
+  },
+  {
+   "id": "ampulheta",
+   "nome": "ampulheta",
+   "dica": "tempo acabando, prazo, espera",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "relogio"
+  },
+  {
+   "id": "pergaminho",
+   "nome": "pergaminho",
+   "dica": "história antiga, lei, mensagem",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "mapa"
+  },
+  {
+   "id": "radio",
+   "nome": "rádio antigo",
+   "dica": "notícia, música, anos 50",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "televisao"
+  },
+  {
+   "id": "sorvete",
+   "nome": "sorvete",
+   "dica": "verão, doce, alegria",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "bolo",
+   "nome": "bolo de aniversário",
+   "dica": "aniversário, festa, comemorar",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "presente"
+  },
+  {
+   "id": "hamburguer",
+   "nome": "hambúrguer",
+   "dica": "comida rápida, lanche, fome",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "comida"
+  },
+  {
+   "id": "banana",
+   "nome": "banana",
+   "dica": "fruta, energia, macaco",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "maca"
+  },
+  {
+   "id": "globo",
+   "nome": "globo terrestre",
+   "dica": "mundo, países, geografia",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "planeta"
+  },
+  {
+   "id": "diamante",
+   "nome": "diamante",
+   "dica": "riqueza, valor, raro",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "trofeu"
+  },
+  {
+   "id": "bau",
+   "nome": "baú do tesouro",
+   "dica": "tesouro, pirata, segredo",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "presente"
+  },
+  {
+   "id": "bomba",
+   "nome": "bomba de pavio",
+   "dica": "perigo, explosão, surpresa",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "fogo"
+  },
+  {
+   "id": "lapis",
+   "nome": "lápis",
+   "dica": "escrever, escola, estudar",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "livro"
+  },
+  {
+   "id": "arvore_natal",
+   "nome": "árvore de Natal",
+   "dica": "Natal, festa, inverno",
+   "pronto": [
+    "papel",
+    "3d",
+    "hibrido",
+    "recorte"
+   ],
+   "parecido": "arvore"
   }
  ]
 }

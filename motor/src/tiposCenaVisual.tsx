@@ -8,8 +8,9 @@ import { Rotulo, FONTES } from "./cenas";
 import { PELES } from "./estilos";
 import { defTipo, contagemDe, type Entrada, type DefTipo } from "./tiposCenaCatalogo";
 import type { Cena, Estilo } from "./tipos";
+import { LetreiroOnda2, FiltroOnda2 } from "./tiposCenaVisual2";
 
-const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 /** Estilo de entrada do letreiro (atraso em quadros). */
 function entrada(modo: Entrada, f: number, fps: number, atraso: number): React.CSSProperties {
@@ -27,14 +28,14 @@ function entrada(modo: Entrada, f: number, fps: number, atraso: number): React.C
 }
 
 /** Texto que vai sendo digitado (até o fim em "fim" da cena). */
-const digitado = (t: string, k: number, ini = 0.02, fim = 0.55) => t.slice(0, Math.ceil(t.length * clamp((k - ini) / (fim - ini))));
+export const digitado = (t: string, k: number, ini = 0.02, fim = 0.55) => t.slice(0, Math.ceil(t.length * clamp((k - ini) / (fim - ini))));
 
-const Entra: React.FC<{ modo: Entrada; atraso: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ modo, atraso, children, style }) => {
+export const Entra: React.FC<{ modo: Entrada; atraso: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ modo, atraso, children, style }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   return <div style={{ ...entrada(modo, f, fps, atraso), ...style }}>{children}</div>;
 };
 
-const POS: Record<"topo" | "meio" | "baixo", React.CSSProperties> = {
+export const POS: Record<"topo" | "meio" | "baixo", React.CSSProperties> = {
   topo: { position: "absolute", top: 230, left: 40, right: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 },
   meio: { position: "absolute", top: 0, bottom: 0, left: 40, right: 40, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22 },
   baixo: { position: "absolute", bottom: 300, left: 40, right: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 },
@@ -167,8 +168,8 @@ export const LetreiroTipo: React.FC<{ c: Cena; estilo: Estilo; dur: number; d: D
         <div style={{ fontSize: 34, letterSpacing: 8, opacity: 0.85 }}>◀◀ LEMBRANÇA</div>{digitado(txt, k, 0.06, 0.4)}<span style={{ opacity: frame % 16 < 8 ? 1 : 0 }}>|</span></div></Entra></div> : null;
     case "misterio": { const gl = frame % 23 < 3 ? 8 : 0;
       return <div style={pos}><Entra modo="pisca" atraso={4}><div style={{ fontFamily: fonte, fontSize: txt ? 96 : 170, color: "#f2f2f2", textShadow: `${gl}px 0 0 #ff2d55, ${-gl}px 0 0 #2de1ff, 0 0 30px rgba(255,255,255,.35)`, textAlign: "center", lineHeight: 1.05 }}>{txt || "???"}</div></Entra></div>; }
+    default: return <LetreiroOnda2 c={c} estilo={estilo} dur={dur} d={d} />; // onda 2 (tiposCenaVisual2.tsx)
   }
-  return null;
 };
 
 // ---------------------------------------------------------------- filtros (por cima da cena, por baixo do letreiro)
@@ -178,6 +179,10 @@ const filtroCss: Partial<Record<NonNullable<DefTipo["filtro"]>, string>> = {
   silhueta: "brightness(0.5) contrast(1.6) saturate(0.4)",
   alerta: "saturate(1.15) contrast(1.05)",
   foco: "saturate(0.9)",
+  sonho: "blur(1.4px) saturate(1.15) brightness(1.08)",
+  pesadelo: "hue-rotate(-25deg) saturate(1.5) contrast(1.3) brightness(0.85)",
+  desfoca: "blur(7px) brightness(0.72)",
+  congela: "grayscale(0.6) contrast(1.12) sepia(0.2)",
 };
 
 const Filtro: React.FC<{ d: DefTipo; dur: number }> = ({ d, dur }) => {
@@ -204,6 +209,7 @@ const Filtro: React.FC<{ d: DefTipo; dur: number }> = ({ d, dur }) => {
       const y = ((i * 0.618) % 1) * H, borda = i % 2 ? 0 : 1, len = 180 + (i * 53) % 220, x = W - ((f * (60 + (i % 5) * 18) + i * 300) % (W + len));
       const perto = Math.abs(y / H - 0.5) > 0.22 || borda; return perto ? <rect key={i} x={x} y={y} width={len} height={4 + (i % 3) * 2} rx={3} fill="#fff" opacity={0.55} /> : null; })}</svg>; break;
   }
+  if (!camada) camada = <FiltroOnda2 d={d} dur={dur} />;
   void k;
   return <>{camada}{flash > 0 ? <AbsoluteFill style={{ background: "#fff", opacity: flash * 0.9 }} /> : null}</>;
 };
@@ -231,11 +237,15 @@ export const EnvelopeTipo: React.FC<{ c: Cena; estilo: Estilo; dur: number; rend
       {c.texto ? <div style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", textAlign: "center" }}><Entra modo="carimbo" atraso={10}><Rotulo k={1} estilo={estilo} tam={64} giro={-3} style={{ background: "#ef476f", color: "#fff" }}>{c.texto}</Rotulo></Entra></div> : null}
     </AbsoluteFill>;
   } else if (d.velocidade) cena = <Freeze frame={frame * d.velocidade}>{render(c)}</Freeze>;
+  else if (d.congelaEm !== undefined) cena = <Freeze frame={Math.min(frame, Math.round(d.congelaEm * dur))}>{render(c)}</Freeze>;
   else cena = render(c);
-  const css = d.filtro ? filtroCss[d.filtro] : undefined;
+  // o filtro de "congela" só entra quando a imagem para
+  const css = d.filtro && (d.filtro !== "congela" || frame >= (d.congelaEm ?? 0) * dur) ? filtroCss[d.filtro] : undefined;
+  // terremoto: a imagem inteira sacode (por cima do tremor da câmera)
+  const sac = d.filtro === "terremoto" ? `translate(${Math.sin(frame * 2.7) * 14 + Math.sin(frame * 5.1) * 8}px, ${Math.cos(frame * 3.3) * 12}px) rotate(${Math.sin(frame * 1.9) * 0.8}deg) scale(1.06)` : undefined;
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={css ? { filter: css } : undefined}>{cena}</AbsoluteFill>
+      <AbsoluteFill style={css || sac ? { filter: css, transform: sac } : undefined}>{cena}</AbsoluteFill>
       <Filtro d={d} dur={dur} />
       <LetreiroTipo c={c} estilo={estilo} dur={dur} d={d} />
     </AbsoluteFill>

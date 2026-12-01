@@ -9,6 +9,7 @@ import { pecasDe } from "./boneco";
 import type { Personagem } from "./tipos";
 import type { Boca } from "./recorteBoneco";
 import { poseAcao, bracoNaTela, frente2DNaTela } from "./acoesCatalogo";
+import { ApoioSVG } from "./apoioAcao";
 
 export type PoseChapada = { acao: string; t: number; boca: Boca; silaba: number; olhar: number; dir: 1 | -1; perfil: boolean; costas?: boolean; ouvindo?: boolean; semente?: number; olharCamera?: boolean };
 
@@ -69,10 +70,11 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   const peleSombra = escuro(pele, 0.86);
   const alt = p.altura || 1;
   // corpo quase parado: só o passo do andar e o pulo de comemorar mexem
-  const bob = anda ? [0, -5, 0, -5][fase] * (acao === "corre" ? 1.6 : 1) : acao === "comemora" || acao === "pula" ? -(Math.floor(t * 6) % 2) * 22 : N ? -N.pulo * 420 + N.agacha * 40 : 0;
+  const bob = anda ? [0, -5, 0, -5][fase] * (acao === "corre" ? 1.6 : 1) : acao === "comemora" || acao === "pula" ? -(Math.floor(t * 6) % 2) * 22 : N ? -N.pulo * 420 + N.agacha * 40 + (1 - N.quadril) * (Math.abs(N.rotZ) > 0.3 ? 30 : 46) : 0; // quadril baixo: senta/ajoelha/deita
   const inclina = N ? (-N.cab.z + N.cab.y * 0.3 + (perfil ? N.cab.x * 0.7 : 0)) * 57 : falando ? [0, -2, 2, 0, -3, 1][Math.floor((t + sem) / 2.1) % 6] : expr === "triste" ? 4 : expr === "pensa" ? -4 : 0;
   const cabDesce = N && !perfil ? N.cab.x * 30 + N.ombros * 10 + Math.max(0, N.incl) * 80 : 0; // de frente o "abaixa a cabeça" vira descer um pouco
   const corpoInc = N ? (N.lado + (perfil ? N.incl : 0)) * 57 : 0;
+  const giroZ = N ? -N.rotZ * 57.3 : 0; // corpo inteiro em volta do quadril (deita, cai)
   const piscar = ((t * 0.5 + (sem % 5) * 0.41) % 3.4) < 0.1 || acao === "cochila" || !!N?.def.olhosFechados;
   const sac = [[0, 0], [0, 0], [0.45, 0.1], [0, 0], [-0.35, -0.1], [0, 0], [0.2, 0.25], [0, 0]][Math.floor((t + sem * 0.7) / 0.85) % 8];
   const olharX = (pose.olharCamera ? 0 : pose.olhar) + sac[0], olharY = sac[1];
@@ -213,7 +215,8 @@ export const BonecoChapado: React.FC<{ per: Personagem; x: number; y: number; s:
   return (
     <g transform={`translate(${x},${y}) scale(${s * alt})`} style={desfoque || tom ? { filter: `${desfoque ? `blur(${desfoque}px)` : ""} ${tom ? `brightness(${tom})` : ""}` } : undefined}>
       <ellipse cx={0} cy={2} rx={92 * (1 + bob / 200)} ry={15} fill="rgba(30,15,5,.28)" />
-      <g transform={`translate(0,${bob}) scale(${dir},1) rotate(${corpoInc})`}>
+      {N?.def.apoio && <ApoioSVG tipo={N.def.apoio} assento={N.def.apoio === "cama" ? 60 : 58} />}
+      <g transform={`translate(0,${bob}) scale(${dir},1) rotate(${corpoInc}) rotate(${giroZ} 0 -70)`}>
         {/* pernas curtas e sapatos */}
         {[-1, 1].map((k, i) => {
           const ph = (fase + i * 2) % 4, pn = N ? (i ? N.pD : N.pE) : null; // perna da ação do catálogo: levanta o pé (chute)

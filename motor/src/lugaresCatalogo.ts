@@ -28,7 +28,9 @@ export type Receita = {
   hora?: "noite" | "anoitecer";
   /** neblina [perto, longe] (sobrepõe a do céu) */
   neblina?: [number, number];
-  clima?: "neve" | "cinza" | "poeira" | "folhas" | "vagalumes";
+  clima?: "neve" | "cinza" | "poeira" | "folhas" | "vagalumes" | "bolhas";
+  /** estação fixa (floresta na neve): escolhe o .glb das árvores e a neve no chão */
+  estacao?: "primavera" | "verao" | "outono" | "inverno";
   /** céu pintado com as cores da receita mesmo no 3D (o céu físico deixaria o vulcão azul) */
   ceuProprio?: boolean;
   pecas: PecaReceita[];
@@ -214,14 +216,14 @@ export const RECEITAS: Record<string, Receita> = {
     clima: "folhas",
   },
   piramides: {
-    id: "piramides", amb: AMB(["#7cc2ee", "#ffe4b4"], "#e6c07a", "#d6aa62", "#fff0d0", 1.45, "#f8dfb4"),
-    terreno: { tex: "areia", cor: "#e6c07a", cor2: "#d8ac62" },
+    id: "piramides", amb: AMB(["#4a96dc", "#f4dcb0"], "#e0c28c", "#d2b078", "#fff0d8", 1.15, "#ecd8b4"),
+    terreno: { tex: "areia", cor: "#e0c28c", cor2: "#d2b078" },
     pecas: [
       ["piramide", -9, -48, { s: 11 }], ["piramide", 12, -64, { s: 15 }], ["piramide", 30, -72, { s: 8 }], ["esfinge", -4.6, -9, { g: 0.5 }], ["obelisco", 4.6, -6.6],
       ["duna", -14, -16, { s: 1.4 }], ["duna", 16, -14], ["palmeira", 6.8, -4.2], ["palmeira", 7.8, -5.4, { s: 0.85 }], ["rocha", -3.4, -2.6, { cor: "#c9a068" }], ["rocha", 3.2, -1.8, { cor: "#c9a068", s: 0.7 }],
       ["camelo", -7.4, -4.4, { g: 0.8 }], ["blocoPedra", 2.6, -4.2], ["blocoPedra", 3.4, -4.6, { g: 0.4 }],
     ],
-    neblina: [70, 240], clima: "poeira",
+    neblina: [70, 240], clima: "poeira", ceuProprio: true,
   },
   vulcao: {
     id: "vulcao", amb: AMB(["#5a2a2a", "#e07a4a"], "#4a3a36", "#3a2e2a", "#ffb080", 1.0, "#8a4a3a"),
@@ -234,8 +236,8 @@ export const RECEITAS: Record<string, Receita> = {
     neblina: [26, 110], clima: "cinza", ceuProprio: true,
   },
   polo: {
-    id: "polo", amb: AMB(["#8cc4ee", "#eef6fc"], "#eef3f8", "#dfe7f0", "#f4f8ff", 1.2, "#e6eef8"),
-    terreno: { tex: "neve", cor: "#f2f6fa", cor2: "#e2eaf2" },
+    id: "polo", amb: AMB(["#3f86c8", "#cfe4f4"], "#e4edf6", "#cbd9e8", "#f4f8ff", 1.05, "#c8dcee"),
+    terreno: { tex: "neve", cor: "#e4edf6", cor2: "#cbd9e8" },
     agua: { cor: "#2a6a96", z0: -12 },
     pecas: [
       ["iglu", -4.4, -5.2, { g: 0.4 }], ["blocoGelo", 3.6, -4.2], ["blocoGelo", 4.6, -5.0, { s: 0.7, g: 0.7 }], ["blocoGelo", -2.4, -3.2, { s: 0.5 }],
@@ -243,7 +245,7 @@ export const RECEITAS: Record<string, Receita> = {
       ["icebergue", -6, -20, { s: 1.4 }], ["icebergue", 9, -24, { s: 2 }], ["icebergue", 22, -32, { s: 1.2 }], ["montanhaGelo", -18, -42, { s: 2 }], ["montanhaGelo", 14, -48, { s: 2.6 }],
       ["placaGelo", 5, -14], ["placaGelo", -2, -16, { s: 1.4 }], ["bandeiraMastro", -6.4, -6.6, { cor: "#e63946" }],
     ],
-    neblina: [40, 140], clima: "neve",
+    neblina: [40, 160], clima: "neve", ceuProprio: true,
   },
   selva: {
     id: "selva", amb: AMB(["#7cc2a0", "#dff0d4"], "#5e9a44", "#4a8436", "#fff4d6", 1.1, "#bcd8b0"),
@@ -258,17 +260,256 @@ export const RECEITAS: Record<string, Receita> = {
     neblina: [12, 60], clima: "vagalumes",
   },
   cemiterio: {
-    id: "cemiterio", amb: AMB(["#5a6a8a", "#b8c0cc"], "#6a7a5a", "#5a6a4c", "#d8dcf0", 0.85, "#9aa4b4"),
-    terreno: { tex: "grama", cor: "#6a7a5a", cor2: "#5a6a4c", grama: true },
+    id: "cemiterio", amb: AMB(["#2e3a56", "#7a849a"], "#55684a", "#46583e", "#c8d0ea", 0.8, "#6e7890"),
+    terreno: { tex: "grama", cor: "#55684a", cor2: "#46583e", grama: true },
     pecas: [
       ["lapide", -3.4, -3.0], ["lapide", -1.6, -3.6, { g: 0.1, cor2: "cruz" }], ["lapide", 2.0, -3.2, { g: -0.15 }], ["lapide", 3.8, -3.8, { cor2: "cruz" }], ["lapide", -4.6, -5.6, { g: 0.2 }],
       ["lapide", -2.2, -6.2, { cor2: "cruz" }], ["lapide", 1.2, -6.0], ["lapide", 4.0, -6.6, { g: -0.2 }], ["lapide", -6.0, -2.4, { cor2: "cruz" }], ["lapide", 6.2, -2.6],
       ["mausoleu", 0, -11], ["cercaFerro", 0, -15, { w: 30 }], ["arvoreSeca", -6.6, -7.6, { s: 1.4 }], ["arvoreSeca", 7.4, -8.4, { s: 1.2 }], ["corvo", -6.0, -7.6, { y: 3.1 }],
       ["poste", 3.2, -1.8], ["morro", -16, -30, { s: 1.2, cor: "#4a5a4a" }], ["morro", 16, -32, { s: 1.5, cor: "#4a5a4a" }], ["lua", -10, -60],
     ],
-    neblina: [10, 60],
+    neblina: [14, 70], ceuProprio: true,
   },
+  ...ONDA2(),
 };
+
+/** Onda 2 (25 lugares). Função (içada) para usar `fila` e `AMB`, que vêm antes. */
+function ONDA2(): Record<string, Receita> { return {
+  // ------------------------------------------------------------ interiores
+  escritorio: {
+    id: "escritorio", amb: AMB(["#e4e8ee", "#f2f4f8"], "#8a96a4", "#7a8694", "#f4f8ff", 1.0, "#e4e8ee"),
+    sala: { parede: "#e8eaee", parede2: "#9aa8b8", piso: "carpete", corPiso: "#7d8a98", teto: "#f4f6f8", janelas: [-3.4, 0, 3.4], luz: "#f4f8ff" },
+    pecas: [
+      ["estacaoTrabalho", -1.9, -3.8], ["estacaoTrabalho", 1.9, -3.8, { cor: "#8ad08a" }], ["estacaoTrabalho", -4.4, -2.4, { g: Math.PI / 2, cor: "#f0a0c0" }], ["estacaoTrabalho", -3.6, 3.6, { g: Math.PI }], ["estacaoTrabalho", 3.6, 3.6, { g: Math.PI, cor: "#f0c870" }],
+      ["bebedouro", -5.5, -0.8], ["arquivo", 5.5, -1.6, { g: -Math.PI / 2 }], ["arquivo", 5.5, -0.9, { g: -Math.PI / 2 }], ["planta", -5.3, -4.9, { s: 1.2 }], ["planta", 5.2, 1.4],
+      ["quadroBranco", -5.95, 1.6, { y: 2.0, g: Math.PI / 2 }], ["luminariaTubo", -2.6, -2.5], ["luminariaTubo", 2.6, -2.5], ["luminariaTubo", -2.6, 3.5], ["luminariaTubo", 2.6, 3.5], ["relogio", 0, -5.45, { y: 3.0 }],
+    ],
+  },
+  loja: {
+    id: "loja", amb: AMB(["#eef2f4", "#f8fafc"], "#dfe4e6", "#cfd6da", "#f8fbff", 1.05, "#eef2f4"),
+    sala: { parede: "#f2f0ea", parede2: "#e0453a", piso: "azulejo", corPiso: "#e8ecee", teto: "#f6f8f8", janelas: [], luz: "#f6faff" },
+    pecas: [
+      ["geladeiraBebidas", -1.0, -5.0, { w: 6 }], ["gondola", -3.2, -1.6, { w: 4, g: Math.PI / 2 }], ["gondola", 3.2, -1.6, { w: 4, g: Math.PI / 2 }], ["gondola", -4.2, 4.6, { w: 3, g: Math.PI / 2 }],
+      ["caixaRegistradora", 3.8, 4.4, { g: Math.PI }], ["caixas", 4.6, -4.6, { s: 0.7 }], ["cartaz", 5.95, 1.2, { g: -Math.PI / 2, cor: "#f2c230" }], ["cartaz", -5.95, 1.6, { g: Math.PI / 2, cor: "#e0453a" }],
+      ["luminariaTubo", -2.6, -2.5], ["luminariaTubo", 2.6, -2.5], ["luminariaTubo", -2.6, 3], ["luminariaTubo", 2.6, 3],
+    ],
+  },
+  restaurante: {
+    id: "restaurante", amb: AMB(["#f0e2cc", "#f8efe0"], "#a8754a", "#946440", "#ffe4bc", 0.95, "#ecdcc4"),
+    sala: { parede: "#efe0c4", parede2: "#8a3a2a", piso: "tabua", corPiso: "#a8754a", teto: "#f4ecdf", janelas: [-3.6, 3.6], luz: "#ffe2b4" },
+    pecas: [
+      ["mesaToalha", -2.4, -2.8], ["mesaToalha", 2.4, -2.8, { cor: "#2e6da4" }], ["mesaToalha", -3.6, 2.8, { cor: "#2e6da4" }], ["mesaToalha", 3.6, 2.8],
+      ["balcao", 0, -4.85, { w: 4.4, cor: "#7a4a30" }], ["quadroCardapio", 0, -5.45, { y: 2.3 }], ["luminaria", -2.4, -2.8, { cor: "#c0392b" }], ["luminaria", 2.4, -2.8, { cor: "#c0392b" }], ["luminaria", -3.6, 2.8, { cor: "#c0392b" }], ["luminaria", 3.6, 2.8, { cor: "#c0392b" }],
+      ["planta", -5.3, -0.2, { s: 1.2 }], ["planta", 5.3, -0.2, { s: 1.2 }], ["barril", -5.2, -4.8],
+    ],
+  },
+  padaria: {
+    id: "padaria", amb: AMB(["#f4e6cc", "#faf2e2"], "#e6d6bc", "#d6c4a8", "#ffe8c4", 1.0, "#efe2cc"),
+    sala: { parede: "#f4e2c2", parede2: "#c96a3a", piso: "azulejo", corPiso: "#efe4d2", teto: "#faf4e8", janelas: [3.6], luz: "#ffe6c0" },
+    pecas: [
+      ["vitrinePaes", 0, -2.8, { w: 4.4 }], ["prateleiraPaes", -1.0, -5.2, { w: 5 }], ["fornoTijolo", -4.6, -4.2, { g: 0.4 }], ["sacosFarinha", 4.6, -4.6], ["caixaRegistradora", 4.0, -2.4],
+      ["quadroCardapio", 4.0, -5.45, { y: 2.2 }], ["mesa", -3.6, 3.0, { w: 1.2, d: 1.2, cor: "#b88a5a" }], ["cadeira", -3.6, 3.9, { g: Math.PI }], ["luminaria", 0, -2.8], ["luminaria", -3.6, 3.0],
+    ],
+  },
+  academia: {
+    id: "academia", amb: AMB(["#e6e8ec", "#f2f4f6"], "#3a3e46", "#30343a", "#f4f8ff", 1.0, "#e6e8ec"),
+    sala: { parede: "#e8eaec", parede2: "#e0453a", piso: "concreto", corPiso: "#4a4e56", teto: "#f2f4f6", janelas: [], altura: 4.2, luz: "#f6faff" },
+    pecas: [
+      ["esteira", -3.6, -4.2], ["esteira", -1.8, -4.2], ["esteira", 0, -4.2], ["espelho", 3.6, -5.45, { w: 4.4 }], ["rackHalteres", 3.6, -4.6, { w: 3 }],
+      ["supino", 4.4, -1.0, { g: Math.PI / 2 }], ["colchonete", -4.6, 0.6, { g: 0.1 }], ["colchonete", -3.6, 0.8, { g: -0.1, cor: "#e0453a" }], ["bebedouro", -5.5, 3.6],
+      ["cartaz", 5.95, 2.4, { g: -Math.PI / 2, cor: "#3e7dbb" }], ["luminariaTubo", -2.6, -2.5], ["luminariaTubo", 2.6, -2.5], ["luminariaTubo", 0, 3],
+    ],
+  },
+  templo: {
+    id: "templo", amb: AMB(["#e8e0d0", "#f4ece0"], "#b8a888", "#a89878", "#fff0d8", 0.95, "#e4dccc"),
+    sala: { parede: "#ece4d4", parede2: "#b8a888", piso: "pedra", corPiso: "#c8bca6", teto: "#f2ece2", janelas: [], altura: 6.5, luz: "#ffeed4" },
+    pecas: [
+      ["altar", 0, -4.4], ["velas", -3.0, -5.0, { y: 0.9 }], ["velas", 3.0, -5.0, { y: 0.9 }], ["tapete", 0, 2, { w: 1.6, d: 12, cor: "#8a2a2a", cor2: "#c9a64a" }],
+      ...fila("bancoIgreja", 2, -3.6, 3.6, 1.2, { w: 3.6 }), ...fila("bancoIgreja", 2, -3.6, 3.6, 3.4, { w: 3.6 }), ...fila("bancoIgreja", 2, -3.6, 3.6, 5.6, { w: 3.6 }),
+      ["vitral", -5.95, -2.4, { g: Math.PI / 2 }], ["vitral", -5.95, 3.0, { g: Math.PI / 2, n: 2 }], ["vitral", 5.95, -2.4, { g: -Math.PI / 2, n: 3 }], ["vitral", 5.95, 3.0, { g: -Math.PI / 2, n: 4 }], ["vitral", 0, -5.45, { n: 1 }],
+      ["colunaRedonda", -4.4, -1.0, { h: 6.5, cor: "#d8d0c0" }], ["colunaRedonda", 4.4, -1.0, { h: 6.5, cor: "#d8d0c0" }], ["colunaRedonda", -4.4, 4.4, { h: 6.5, cor: "#d8d0c0" }], ["colunaRedonda", 4.4, 4.4, { h: 6.5, cor: "#d8d0c0" }],
+    ],
+  },
+  oficina: {
+    id: "oficina", amb: AMB(["#d8dcdc", "#eceeee"], "#7a7e82", "#6a6e72", "#f4f4ec", 1.0, "#d8dcdc"),
+    sala: { parede: "#d8d4c8", parede2: "#3e6fa0", piso: "concreto", corPiso: "#8a8e92", teto: "#e8e8e4", janelas: [3.6], altura: 4.4, luz: "#f8f4e8" },
+    pecas: [
+      ["carroElevado", -1.2, -3.0, { cor: "#c83a3a" }], ["bancadaFerramentas", 3.6, -4.9, { w: 3.4 }], ["painelFerramentas", 3.6, -5.45, { w: 3.4 }], ["pneus", -4.8, -4.4], ["pneus", -4.6, 2.4, { g: 0.6 }],
+      ["barril", 5.2, -1.2], ["barril", 5.2, -0.4], ["caixas", -5.0, -1.0, { s: 0.7 }], ["bau", 4.6, 2.0, { cor: "#c0392b", g: -Math.PI / 2 }], ["extintor", -5.6, 4.4],
+      ["luminariaTubo", -2.6, -2.5], ["luminariaTubo", 2.6, -2.5], ["luminariaTubo", 0, 3],
+    ],
+  },
+  metro: {
+    id: "metro", amb: AMB(["#dfe6e2", "#eef2ee"], "#b8bcb4", "#a8aca4", "#f4fff4", 1.0, "#dfe6e2"),
+    sala: { parede: "#e6eee6", parede2: "#3a8a5a", piso: "azulejo", corPiso: "#c8ccc4", teto: "#dfe4df", janelas: [], altura: 4.2, luz: "#f2fff0" },
+    pecas: [
+      ["tremMetro", 0, -4.1], ["coluna", -3.6, -0.6, { h: 4.2, cor: "#e6eee6" }], ["coluna", 3.6, -0.6, { h: 4.2, cor: "#e6eee6" }], ["coluna", -3.6, 4.6, { h: 4.2, cor: "#e6eee6" }], ["coluna", 3.6, 4.6, { h: 4.2, cor: "#e6eee6" }],
+      ["faixaAmarela", 0, -2.55, { w: 12 }], ["banco", -1.6, 2.2, { w: 1.8, g: Math.PI }], ["banco", 1.8, 2.2, { w: 1.8, g: Math.PI }], ["placa", -4.4, 1.0, { cor: "#3a8a5a" }], ["lixeira", 5.2, 1.4],
+      ["cartaz", -5.95, 2.2, { g: Math.PI / 2, cor: "#f2c230" }], ["cartaz", 5.95, 2.2, { g: -Math.PI / 2, cor: "#5ec8ff" }], ["luminariaTubo", -2.6, 0], ["luminariaTubo", 2.6, 0], ["luminariaTubo", 0, 4],
+    ],
+  },
+  naveDentro: {
+    id: "naveDentro", amb: AMB(["#121a2e", "#1c2640"], "#3a4458", "#2e3648", "#cfe4ff", 0.8, "#16203a"),
+    sala: { parede: "#2e3a52", parede2: "#1e2638", piso: "concreto", corPiso: "#4a5468", teto: "#2a3448", janelas: [], altura: 4.0, escuro: true, luz: "#bfe0ff" },
+    pecas: [
+      ["janelaEspaco", 0, -5.45, { w: 8 }], ["painelControle", -3.4, -3.4, { w: 3, g: 0.35 }], ["painelControle", 3.4, -3.4, { w: 3, g: -0.35, cor: "#3ae07a" }], ["cadeiraComando", 0, -1.8, { g: Math.PI }],
+      ["painelControle", -5.3, 2.0, { w: 2.4, g: Math.PI / 2, cor: "#f2a030" }], ["painelControle", 5.3, 2.0, { w: 2.4, g: -Math.PI / 2 }],
+      ["faixaNeon", 0, -5.4, { y: 0.15, w: 12 }], ["faixaNeon", 0, -5.4, { y: 3.7, w: 12 }], ["faixaNeon", -5.94, 3, { y: 0.15, g: Math.PI / 2, w: 18 }], ["faixaNeon", 5.94, 3, { y: 0.15, g: Math.PI / 2, w: 18 }], ["luminariaTubo", 0, -1],
+    ],
+  },
+  salaTrono: {
+    id: "salaTrono", amb: AMB(["#3a3030", "#5a4a40"], "#8a8278", "#7a7268", "#ffd8a0", 0.9, "#4a3e36"),
+    sala: { parede: "#8a8278", parede2: "#6a6258", piso: "pedra", corPiso: "#9a9288", teto: "#5a5048", janelas: [], altura: 6.5, escuro: true, luz: "#ffd8a0" },
+    pecas: [
+      ["trono", 0, -4.2], ["tapete", 0, 1, { w: 2.2, d: 13, cor: "#a8202c", cor2: "#c9a64a" }], ["estandarte", -2.6, -5.42, { y: 3.4 }], ["estandarte", 2.6, -5.42, { y: 3.4, cor: "#2a4a8a" }],
+      ["estandarte", -5.94, 0, { y: 3.4, g: Math.PI / 2, cor: "#2a4a8a" }], ["estandarte", 5.94, 0, { y: 3.4, g: -Math.PI / 2 }],
+      ...fila("colunaRedonda", 2, -3.8, 3.8, -1.6, { h: 6.5, cor: "#a8a094" }), ...fila("colunaRedonda", 2, -3.8, 3.8, 3.6, { h: 6.5, cor: "#a8a094" }),
+      ["candelabro", -2.0, -3.4], ["candelabro", 2.0, -3.4], ["tocha", -5.9, -3, { g: Math.PI / 2 }], ["tocha", 5.9, -3, { g: -Math.PI / 2 }], ["bau", -4.6, -4.6, { g: 0.4 }],
+    ],
+  },
+  masmorra: {
+    id: "masmorra", amb: AMB(["#1e1a1c", "#2e282a"], "#5a524c", "#4a4440", "#ffb070", 0.7, "#1e1a1c"),
+    sala: { parede: "#5a5450", parede2: "#3e3a38", piso: "rocha", corPiso: "#5e5650", teto: "#3a3430", janelas: [], altura: 4.2, escuro: true, luz: "#ffb070" },
+    pecas: [
+      ["cela", -4.2, -2.6, { w: 3.4, g: Math.PI / 2 }], ["cela", 4.2, -2.6, { w: 3.4, g: Math.PI / 2 }], ["palha", -5.2, -2.6], ["palha", 5.2, -3.0], ["correntes", -1.6, -5.45, { y: 2.6 }], ["correntes", 1.6, -5.45, { y: 2.6 }],
+      ["tocha", -3.0, -5.1], ["tocha", 3.0, -5.1], ["tocha", -5.9, 3, { g: Math.PI / 2 }], ["bau", 0, -4.6], ["cela", 0, -3.6, { w: 5 }], ["barril", 4.8, 2.6], ["rocha", -4.6, 3.6, { cor: "#4a4440" }], ["poca", 2.0, -1.0, { cor: "#22303a" }],
+    ],
+    clima: "poeira",
+  },
+  servidores: {
+    id: "servidores", amb: AMB(["#0e1624", "#162238"], "#2a3242", "#222a38", "#9ad0ff", 0.8, "#101826"),
+    sala: { parede: "#1e2836", parede2: "#162030", piso: "azulejo", corPiso: "#3a4456", teto: "#1a2230", janelas: [], altura: 3.8, escuro: true, luz: "#9ad0ff" },
+    pecas: [
+      ...fila("rackServidor", 5, -4.6, 4.6, -4.6), ...fila("rackServidor", 3, 3.4, -0.2, -5.0, { g: Math.PI / 2 }).map(([t, a, b, o]) => [t, b, a, o] as PecaReceita), ...fila("rackServidor", 3, 3.4, -0.2, 5.0, { g: -Math.PI / 2 }).map(([t, a, b, o]) => [t, b, a, o] as PecaReceita),
+      ["cabos", 0, -2, { w: 10 }], ["faixaNeon", 0, -5.4, { y: 0.1, w: 12, cor: "#3a8aff" }], ["luminariaTubo", -2.6, -2], ["luminariaTubo", 2.6, -2],
+    ],
+  },
+  // ------------------------------------------------------------ exteriores
+  fundoMar: {
+    id: "fundoMar", amb: AMB(["#06305a", "#1a6a9a"], "#c8b07a", "#b89c68", "#a8e0ff", 0.9, "#1d5f8a"), ceuProprio: true,
+    terreno: { tex: "areia", cor: "#c8b07a", cor2: "#b49c66" },
+    pecas: [
+      ["coral", -3.6, -3.4, { cor: "#ff6a5a" }], ["coral", 3.4, -2.6, { cor: "#ff9ad0", s: 0.8 }], ["coral", -5.2, -6, { cor: "#f2c230", s: 1.4 }], ["coral", 5.6, -7, { cor: "#b06aff", s: 1.2 }], ["coral", 1.6, -8, { cor: "#ff8a3a" }],
+      ["alga", -2.2, -4.6, { s: 1.2 }], ["alga", 2.4, -5.2], ["alga", -6.4, -2.0, { s: 1.4 }], ["alga", 6.6, -3.2, { s: 1.3 }], ["alga", 0.4, -9, { s: 1.6, cor: "#2f8a5a" }],
+      ["cardume", 0, -6, { y: 3 }], ["cardume", 3, -12, { y: 4.5, cor: "#5ec8ff" }], ["bau", 3.0, -4.4, { g: -0.5 }], ["concha", -1.6, -2.4], ["concha", 2.2, -1.8],
+      ["rocha", -4.4, -5.4, { cor: "#5a6a7a", s: 1.6 }], ["rocha", 5.0, -4.2, { cor: "#5a6a7a" }], ["navioAfundado", -6, -16], ["morro", 14, -30, { s: 1.2, cor: "#3a5a6a" }],
+    ],
+    neblina: [6, 48], clima: "bolhas",
+  },
+  ponte: {
+    id: "ponte", amb: AMB(["#7cc0ee", "#eef6f8"], "#8cbf5a", "#78a84a", "#fff2d8", 1.25, "#dcebf2"),
+    terreno: { tex: "grama", cor: "#8cbf5a", cor2: "#78a84a", grama: true },
+    pecas: [
+      ["rio", 0, -22, { w: 140, d: 16 }], ["ponteGrande", 0, -24, { w: 110, s: 0.6 }], ["morro", -22, -34, { s: 1.6 }], ["morro", 24, -36, { s: 1.4 }], ["banco", 3.4, -2.6, { w: 1.8 }], ["poste", -3, -3.4], ["poste", 5.6, -3.4],
+      ["barco", 6, -20, { cor: "#f2f2f2" }], ["gaivotas", 0, -16],
+    ],
+    arvores: { esp: ["carvalho", "bordo"], n: 6, z: [-6, 4], x: 14, alt: [5, 7] },
+  },
+  aeroporto: {
+    id: "aeroporto", amb: AMB(["#80c2f0", "#eef4f6"], "#8a8a8e", "#7a7a7e", "#fff4e0", 1.25, "#dfe9f0"),
+    terreno: { tex: "concreto", cor: "#9a9a9e", cor2: "#8a8a8e" },
+    pecas: [
+      ["faixaPista", 0, -18, { w: 140 }], ["aviao", -1, -14, { g: 0.35 }], ["torreControle", 12, -26], ["terminal", -14, -30, { w: 28 }], ["luzesPista", 0, -27.5, { n: 20 }],
+      ["cone", 3.2, -3.4], ["cone", 4.0, -3.8], ["cone", -3.6, -3.0], ["carrinhoBagagem", 5.4, -5.2, { g: 0.5 }], ["carrinhoBagagem", -5.6, -4.6, { g: -0.3 }], ["container", 7.4, -8, { cor: "#c8ccd2" }],
+    ],
+    neblina: [50, 200],
+  },
+  quadra: {
+    id: "quadra", amb: AMB(["#7cc2f0", "#eef6fa"], "#9a9a9e", "#8a8a8e", "#fff4e0", 1.3, "#e0ecf2"),
+    terreno: { tex: "concreto", cor: "#a8a8ac", cor2: "#98989c" },
+    pecas: [
+      ["quadraPiso", 0, -4, { w: 13, d: 24 }], ["cesta", 0, -15.4], ["alambrado", 0, -17.4, { w: 18 }], ["alambrado", -9, -6, { w: 24, g: Math.PI / 2 }], ["alambrado", 9, -6, { w: 24, g: -Math.PI / 2 }],
+      ["arquibancada", -10.6, -4, { w: 14, n: 4, g: Math.PI / 2 }], ["poste", 8, -14, { g: Math.PI }], ["poste", -8, -14], ["banco", 7.6, -2, { w: 2, g: -Math.PI / 2 }], ["lixeira", 7.6, 0.4],
+    ],
+    arvores: { esp: ["bordo", "carvalho"], n: 4, z: [-28, -20], x: 16, alt: [5, 7] },
+  },
+  estadio: {
+    id: "estadio", amb: AMB(["#6ab4ec", "#e8f2f8"], "#5ab04a", "#4fa040", "#fff4e0", 1.3, "#dceaf2"),
+    terreno: { tex: "grama", cor: "#5ab04a", cor2: "#4fa040" },
+    pecas: [
+      ["campoLinhas", 0, -12, { w: 34, d: 50 }], ["gol", 0, -36.5], ["arquibancada", 0, -40, { w: 60, n: 9, cor: "#c0392b" }], ["torcida", 0, -40, { w: 58, n: 9 }],
+      ["arquibancada", -20, -12, { w: 50, n: 8, g: Math.PI / 2, cor: "#2e6da4" }], ["torcida", -20, -12, { w: 48, n: 8, g: Math.PI / 2 }], ["arquibancada", 20, -12, { w: 50, n: 8, g: -Math.PI / 2, cor: "#2e6da4" }], ["torcida", 20, -12, { w: 48, n: 8, g: -Math.PI / 2 }],
+      ["refletor", -18, -38], ["refletor", 18, -38], ["placar", 0, -46, { y: 12, h: 8 }],
+    ],
+    neblina: [60, 200],
+  },
+  praiaNoite: {
+    id: "praiaNoite", amb: AMB(["#0c1638", "#2a3a72"], "#b8a27a", "#a89068", "#b9c8ff", 0.6, "#1c2650"), hora: "noite",
+    terreno: { tex: "areia", cor: "#c8b080", cor2: "#b49c6c" },
+    agua: { cor: "#1a3a6a", z0: -6 },
+    pecas: [
+      ["fogueira", 1.3, -2.6], ["tronco", 3.0, -2.2, { g: 0.6, s: 0.7 }], ["tronco", 1.2, -3.4, { g: -0.3, s: 0.7 }], ["palmeira", -5.2, -3.6], ["palmeira", -6.8, -5.2, { s: 0.8 }], ["palmeira", 7.2, -4.6, { s: 1.1 }],
+      ["rocha", -3.4, -5.2, { cor: "#5a5a62" }], ["lua", 10, -70], ["barco", -2, -12, { cor: "#f2f2f2" }], ["lanterna", 0.8, -1.2],
+    ],
+  },
+  lago: {
+    id: "lago", amb: AMB(["#7cc0ee", "#eef6f4"], "#88bf58", "#74a848", "#fff2d8", 1.25, "#dcecee"),
+    terreno: { tex: "grama", cor: "#88bf58", cor2: "#74a848", grama: true },
+    agua: { cor: "#3a8ab8", z0: -5.5 },
+    pecas: [
+      ["trapiche", 3.0, -9, { d: 8 }], ["barcoRemo", -2.6, -11, { g: 0.6 }], ["morro", -18, -40, { s: 1.6, cor: "#5a8a4a" }], ["montanhaGelo", 8, -60, { s: 1.6 }], ["montanhaGelo", -16, -66, { s: 2 }],
+      ["patos", -1, -9], ["rocha", -4.4, -4.8, { cor: "#8a8a8a" }], ["taboa", 5.6, -5.0], ["taboa", -6.4, -5.2, { s: 1.2 }], ["banco", -3.6, -2.4, { w: 1.8, g: 0.3 }],
+    ],
+    arvores: { esp: ["pinheiro", "betula", "carvalho"], n: 8, z: [-5, 5], x: 15, alt: [5, 7.5] },
+  },
+  cachoeira: {
+    id: "cachoeira", amb: AMB(["#80c4e4", "#e4f4ec"], "#5e9a44", "#4a8436", "#fff4d6", 1.15, "#c8e0d0"),
+    terreno: { tex: "grama", cor: "#5e9a44", cor2: "#4a8436", grama: true },
+    pecas: [
+      ["paredao", 0, -15, { w: 40, n: 2.6 }], ["paredao", 0, -19, { w: 8 }], ["cachoeira", 0, -16.2, { h: 10, w: 4.4 }], ["lago", 0, -10, { s: 1.1 }], ["rocha", -3.4, -7.4, { cor: "#6a6a5a", s: 1.4 }], ["rocha", 3.6, -8.2, { cor: "#6a6a5a", s: 1.2 }],
+      ["samambaia", -4.6, -3.6, { s: 1.2 }], ["samambaia", 5.0, -4.2], ["samambaia", -6.4, -6.6, { s: 1.4 }], ["florTropical", -3.0, -2.4], ["florTropical", 3.4, -2.0, { cor: "#ff8c2a" }], ["papagaio", 6.2, -6, { y: 4 }],
+    ],
+    arvores: { esp: ["mogno", "carvalho"], n: 6, z: [-12, 4], x: 15, alt: [8, 11] },
+    neblina: [18, 80], clima: "poeira",
+  },
+  ilha: {
+    id: "ilha", amb: AMB(["#4fb4f0", "#e8f8ff"], "#ecd49a", "#e0c48a", "#fff4d8", 1.35, "#dff2fa"),
+    terreno: { tex: "areia", cor: "#ecd49a", cor2: "#e0c48a" },
+    agua: { cor: "#2aa0d0", z0: 70 },
+    pecas: [
+      ["ilhaAreia", 0, -2, { w: 10 }], ["palmeira", -3.6, -4.4, { s: 1.3 }], ["palmeira", 4.0, -5.4, { s: 1.5 }], ["palmeira", -5.6, 1.6], ["palmeira", 1.2, -7.8, { s: 1.1 }],
+      ["bau", 2.6, -2.8, { g: -0.4 }], ["rocha", -2.0, -6.4, { cor: "#9a8a72" }], ["concha", 1.0, 1.4], ["barco", 9, -10, { cor: "#c0392b" }], ["gaivotas", 0, -6], ["ilhaAreia", 30, -60, { w: 6 }],
+    ],
+  },
+  savana: {
+    id: "savana", amb: AMB(["#78bcec", "#fde8bc"], "#c8b45a", "#b8a04a", "#fff0cc", 1.35, "#f4e2bc"),
+    terreno: { tex: "grama", cor: "#c8b45a", cor2: "#b49c48", grama: true },
+    pecas: [
+      ["acacia", -5.4, -7, { s: 1.3 }], ["acacia", 6.4, -11, { s: 1.6 }], ["acacia", -12, -18, { s: 1.8 }], ["acacia", 14, -24, { s: 1.5 }], ["cupinzeiro", 3.6, -4.6], ["cupinzeiro", -7.6, -4.2, { s: 0.8 }],
+      ["girafa", -3.4, -12, { g: 0.6 }], ["girafa", 9, -16, { g: -2.4, s: 0.9 }], ["rocha", 4.8, -7.4, { cor: "#a8906a", s: 1.6 }], ["rocha", -2.4, -4.2, { cor: "#a8906a" }], ["morro", -20, -40, { s: 1.2, cor: "#b8a060" }],
+    ],
+    neblina: [40, 170],
+  },
+  pantano: {
+    id: "pantano", amb: AMB(["#5a7468", "#a8b8a0"], "#4a5a32", "#3e4c2a", "#e0ecc8", 0.85, "#7a8a70"), ceuProprio: true,
+    terreno: { tex: "terra", cor: "#4e6034", cor2: "#3e4c2a", grama: true },
+    pecas: [
+      ["pocaPantano", -3.4, -4.4], ["pocaPantano", 4.2, -6.2, { s: 1.3 }], ["pocaPantano", -1.2, -10, { s: 1.6 }], ["pocaPantano", 6.4, -2.4, { s: 0.7 }],
+      ["arvoreSeca", -6, -6.6, { s: 1.6 }], ["arvoreSeca", 7.2, -9, { s: 1.8 }], ["arvoreSeca", -2.2, -14, { s: 2 }], ["arvoreSeca", 3.0, -15, { s: 1.5 }],
+      ["taboa", -5.2, -3.4], ["taboa", 2.4, -4.4, { s: 1.2 }], ["taboa", 5.8, -5.0], ["taboa", -0.6, -7.6, { s: 1.3 }], ["sapo", -2.6, -2.6], ["sapo", 3.4, -2.2, { g: 0.6 }], ["cogumelo", -4.4, -1.8],
+    ],
+    neblina: [8, 42], clima: "vagalumes",
+  },
+  florestaNeve: {
+    id: "florestaNeve", amb: AMB(["#8ab4dc", "#e8f0f8"], "#eef3f8", "#dfe7f0", "#f4f8ff", 1.1, "#dce6f0"), estacao: "inverno",
+    terreno: { tex: "neve", cor: "#e8f0f6", cor2: "#d4e0ec" },
+    pecas: [
+      ["cabana", 5.0, -9, { g: -0.4 }], ["neveMonte", -3.4, -3.6], ["neveMonte", 3.6, -2.8, { s: 0.7 }], ["neveMonte", -6.4, -8, { s: 1.4 }], ["tronco", -2.4, -5.4, { g: 0.4, s: 0.8 }],
+      ["rocha", 2.2, -6.0, { cor: "#9aa4b0" }], ["montanhaGelo", -14, -50, { s: 2 }], ["montanhaGelo", 16, -56, { s: 2.4 }], ["lanterna", 3.6, -7.6],
+    ],
+    arvores: { esp: ["pinheiro", "pinheiro", "betula"], n: 16, z: [-28, 2], x: 11, alt: [5, 8] },
+    neblina: [20, 90], clima: "neve",
+  },
+  acampamento: {
+    id: "acampamento", amb: AMB(["#7cbce8", "#f2f0dc"], "#7ea85a", "#6a944a", "#fff0d0", 1.2, "#e0ead8"),
+    terreno: { tex: "grama", cor: "#7ea85a", cor2: "#6a944a", grama: true },
+    pecas: [
+      ["fogueira", 0, -3.6], ["tronco", -1.8, -3.4, { g: 1.3, s: 0.6 }], ["tronco", 1.8, -3.8, { g: -1.4, s: 0.6 }], ["tenda", -4.4, -6.2, { g: 0.5 }], ["tenda", 4.2, -6.8, { g: -0.4, cor: "#3e7dbb" }], ["tenda", 0.6, -9.4, { cor: "#4fae3a" }],
+      ["lanterna", -3.2, -4.8], ["bau", 2.8, -2.6, { cor: "#5a7a3a", g: -0.3 }], ["montanhaGelo", -12, -50, { s: 1.8 }], ["montanhaGelo", 14, -56, { s: 2.2 }],
+    ],
+    arvores: { esp: ["pinheiro", "pinheiro", "carvalho"], n: 10, z: [-22, 4], x: 15, alt: [6, 9] },
+  },
+}; }
 
 /** Ambiente da receita (estilos.ts usa quando o lugar não é um dos antigos). */
 export function ambienteReceita(lugar: string): Ambiente | undefined { return RECEITAS[lugar]?.amb; }

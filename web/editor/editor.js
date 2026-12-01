@@ -284,6 +284,15 @@ export async function abrirEditor(tela, id) {
   ed.recursos.preparar(ed.projeto);
   await document.fonts.ready;
   ed.avisar();
+  // Vindo da tela "Editar pela referência": aplica o pedido guardado no projeto, uma vez só.
+  if (ed.projeto.pedidoReferencia) {
+    const pedido = ed.projeto.pedidoReferencia;
+    delete ed.projeto.pedidoReferencia; ed.salvar();
+    Promise.resolve(ed.abrirAba?.('ref')).then(async () => {
+      for (const f of pedido.fontes || []) { try { ed.refForm?.adicionar(await api(`/estiloref/fonte/${f}`)); } catch { /* só enfeite */ } }
+      await ed.rodarReferencia?.(pedido);
+    });
+  }
   // primeira capa: espera as imagens e os vídeos carregarem
   ed.recursos.esperarImagens().then(() => setTimeout(() => ed.gravarCapa(true), 600));
 

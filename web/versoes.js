@@ -5,7 +5,7 @@ import { api, h, aviso, tarefa } from './api.js';
 
 const fmt = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}.${Math.floor(((s || 0) % 1) * 10)}`;
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-const ROT = { agente: '🎬 Entrega do agente', corrigido: '🛠 Correção do agente', exportado: '📦 Exportado', manual: '💾 Salva à mão', 'antes-de-voltar': '↩ Antes de voltar', restaurado: '↺ Voltou', apagado: '🗑 Antes de apagar' };
+const ROT = { motor: '⚡ Motor rápido', agente: '🎬 Entrega do agente', corrigido: '🛠 Correção do agente', exportado: '📦 Exportado', manual: '💾 Salva à mão', 'antes-de-voltar': '↩ Antes de voltar', restaurado: '↺ Voltou', apagado: '🗑 Antes de apagar' };
 
 export async function abrir(tela, id) {
   if (!id || id === 'lixeira') return abrirLixeira(tela);

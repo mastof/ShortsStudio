@@ -60,7 +60,7 @@ function pastaFonte(id) {
   return path.join(PASTA_FONTES, id);
 }
 
-async function lerFonte(id) {
+export async function lerFonte(id) {
   const pasta = pastaFonte(id);
   let meta;
   try { meta = JSON.parse(await fsp.readFile(path.join(pasta, 'fonte.json'), 'utf8')); }
@@ -68,21 +68,21 @@ async function lerFonte(id) {
   return { ...meta, caminho: path.join(pasta, meta.arquivo) };
 }
 
-async function registrarFonte(id, arquivoAbs, nome, origem) {
+async function registrarFonte(id, arquivoAbs, nome, origem, { referencia = false } = {}) {
   let info;
   try { info = await sondar(arquivoAbs); }
   catch (e) { throw new Error(`Não consegui ler o vídeo enviado (${e.message}). Confira se é um vídeo válido (mp4, mov, mkv, webm).`); }
   if (info.tipo !== 'video') throw new Error('O arquivo enviado não é um vídeo. Envie um mp4, mov, mkv ou webm.');
-  if (!info.temAudio) throw new Error('O vídeo não tem faixa de áudio: os cortes dependem da fala. Envie um vídeo com som.');
-  if (!(info.duracao > 5)) throw new Error('O vídeo é curto demais para cortes (menos de 5 s).');
-  const meta = { id, nome, arquivo: path.basename(arquivoAbs), duracao: info.duracao, largura: info.largura, altura: info.altura, temAudio: info.temAudio, origem, criado: Date.now() };
+  if (!referencia && !info.temAudio) throw new Error('O vídeo não tem faixa de áudio: os cortes dependem da fala. Envie um vídeo com som.');
+  if (!(info.duracao > (referencia ? 1 : 5))) throw new Error(referencia ? 'O vídeo de referência é curto demais (menos de 1 s).' : 'O vídeo é curto demais para cortes (menos de 5 s).');
+  const meta = { id, nome, arquivo: path.basename(arquivoAbs), duracao: info.duracao, largura: info.largura, altura: info.altura, temAudio: info.temAudio, origem, criado: Date.now(), ...(referencia ? { referencia: true } : {}) };
   await fsp.writeFile(path.join(pastaFonte(id), 'fonte.json'), JSON.stringify(meta, null, 1));
   return { fonte: id, arquivo: meta.arquivo, nome, duracao: meta.duracao, largura: meta.largura, altura: meta.altura, temAudio: meta.temAudio };
 }
 
 // ---------- 1. receber a fonte ----------
 /** Grava o envio (stream do pedido HTTP) em data/fontes/<id>/<nome-seguro>. */
-export async function receberFonte(nomeOriginal, req) {
+export async function receberFonte(nomeOriginal, req, opcoes = {}) {
   const id = novoId(10);
   const pasta = pastaFonte(id);
   await fsp.mkdir(pasta, { recursive: true });
@@ -95,7 +95,7 @@ export async function receberFonte(nomeOriginal, req) {
       req.pipe(w); w.on('finish', resolve); w.on('error', reject); req.on('error', reject);
       req.on('aborted', () => reject(new Error('O envio foi interrompido. Tente de novo.')));
     });
-    return await registrarFonte(id, destino, String(nomeOriginal || seguro), 'envio');
+    return await registrarFonte(id, destino, String(nomeOriginal || seguro), 'envio', opcoes);
   } catch (e) {
     await fsp.rm(pasta, { recursive: true, force: true });
     throw e;
@@ -103,7 +103,7 @@ export async function receberFonte(nomeOriginal, req) {
 }
 
 /** Baixa com yt-dlp (mp4 até 1080p). Use só com vídeos do próprio usuário. */
-export async function baixarFonte({ url } = {}, { log = () => {}, progresso = () => {}, tarefa } = {}) {
+export async function baixarFonte({ url, referencia = false } = {}, { log = () => {}, progresso = () => {}, tarefa } = {}) {
   let u;
   try { u = new URL(String(url || '').trim()); } catch { throw new Error('Link inválido. Cole o endereço completo do vídeo (https://...).'); }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('O link precisa começar com http:// ou https://.');
@@ -151,7 +151,7 @@ export async function baixarFonte({ url } = {}, { log = () => {}, progresso = ()
       arquivo = path.join(pasta, achado);
     }
     progresso(1, 'Baixado');
-    return await registrarFonte(id, arquivo, titulo || u.href, u.href);
+    return await registrarFonte(id, arquivo, titulo || u.href, u.href, { referencia });
   } catch (e) {
     await fsp.rm(pasta, { recursive: true, force: true });
     throw e;

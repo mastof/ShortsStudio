@@ -129,11 +129,16 @@ export async function abrirCriar(tela, id) {
   const MODOS = [
     ['acervo', 'Vídeos de acervo', 'Busca no Pexels ou Pixabay um clipe gratuito para cada frase. Rápido, sem custo, visual de banco de imagens.'],
     ['imagens', 'Imagens geradas', 'O modelo escreve um prompt por frase e o gerador de imagem cria cada cena. A câmera passeia sobre as imagens.'],
+    ['motor', 'Motor rápido', 'Cenas prontas animadas em poucos minutos: papercraft, 3D ou mundo 3D com personagens 2D. A IA só monta o plano, então gasta pouquíssimo token.'],
     ['codigo', 'Animação por código', 'O Claude Code desenha e anima as cenas no estilo escolhido (papercraft, bonecos 2D, mundo 3D). Demora bem mais.'],
     ['meus', 'Meus arquivos', 'Usa as imagens e vídeos que você enviar, na ordem, um por frase.'],
     ['fundo', 'Só fundo e legenda', 'Sem cenas: fundo em degradê com a legenda grande. Serve de rascunho.'],
   ];
   let modo = 'acervo';
+  const estiloMotor = h('select', (c.estilosMotor || []).map((e) => h('option', { value: e.id, title: e.resumo }, e.nome)));
+  const resumoMotor = h('small.dica');
+  const pintarResumoMotor = () => { const e = (c.estilosMotor || []).find((x) => x.id === estiloMotor.value); resumoMotor.textContent = e ? e.resumo : ''; };
+  estiloMotor.addEventListener('change', pintarResumoMotor); pintarResumoMotor();
   const sImg = await seletor('imagem');
   const sAcervo = await seletor('acervo', { comModelo: false });
   const estiloImg = h('select', c.estilosImagem.map((e) => h('option', { value: e.id }, e.nome)));
@@ -227,6 +232,7 @@ export async function abrirCriar(tela, id) {
       codigo: [caixaRef, campo('Estilo', estiloAg), campo('Modelo', modeloAg), resumoAg, h('div.linha-botoes', bEditarAg, prontoAg, bVoltarAg), textoAg, extraAg, h('small.dica', 'Usa o Claude Code deste computador (a sua assinatura). Leva de 15 minutos a mais de uma hora e o resultado varia: confira antes de publicar.')],
       meus: [h('button.botao', { onclick: () => arqCenas.click() }, '+ Enviar imagens e vídeos'), arqCenas, listaMeus],
       fundo: [],
+      motor: [campo('Estilo', estiloMotor), resumoMotor, h('small.dica', 'O plano (que cena vai em cada frase, personagens e lugares) é escrito pelo modelo de texto escolhido na etapa 1. O resto é o motor do ShortsStudio: roda neste computador e sai sempre no mesmo padrão. Comentários nas Versões podem pedir outra cena.')],
     })[modo]);
     pintarMeus();
   }
@@ -288,6 +294,10 @@ export async function abrirCriar(tela, id) {
       lote.ok(`${opcoes.visuais.filter(Boolean).length} de ${r.cenas.length} vídeos baixados.`);
       } catch (e) { lote.erro(e.message); throw e; }
       if (!opcoes.visuais.some(Boolean)) throw new Error('Não consegui baixar nenhum vídeo de acervo. Confira a chave em Conexões.');
+    } else if (modo === 'motor') {
+      const r = await tarefa('/gerar/motor', { projeto: id, estilo: estiloMotor.value, ...sLlm.valor() }, log, sinal);
+      opcoes.videoInteiro = r.midia.id;
+      log(`Plano: ${r.plano.cenas.map((x) => x.tipo).join(' · ')}`);
     } else if (modo === 'codigo') {
       const r = await tarefa('/gerar/agente', { projeto: id, estilo: estiloAg.value, extra: extraAg.value.trim(), modelo: modeloAg.value || undefined, instrucao: agEditado || refClacky?.instrucaoClacky ? (encherAg(), textoAg.value.trim()) : undefined, refId: refClacky?.refId || undefined }, log, sinal);
       opcoes.videoInteiro = r.midia.id;

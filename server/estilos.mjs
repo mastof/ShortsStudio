@@ -290,6 +290,7 @@ export const CONSUMO_PADRAO = { modelo: 'sonnet', esforco: 'medium', tempo: '20�
 // Modos de cena que não usam o agente: só o modelo de texto (barato) e o gerador escolhido.
 export const CONSUMO_MODOS = {
   acervo:  { modelo: 'modelo de texto escolhido', tokens: '≈ 3–6 mil', tempo: '1–3 min', custo: 'muito baixo', tags: ['mais rápido', 'grátis com chave do acervo'] },
+  motor:   { modelo: 'modelo de texto escolhido (só o plano)', tokens: '≈ 4–10 mil', tempo: '2–6 min', custo: 'muito baixo', tags: ['animação', 'rápido', 'sempre igual'] },
   imagens: { modelo: 'modelo de texto + gerador de imagem', tokens: '≈ 4–8 mil', tempo: '2–8 min', custo: 'baixo', tags: ['visual próprio'] },
   meus:    { modelo: 'nenhum', tokens: '0', tempo: 'segundos', custo: 'zero', tags: ['mais rápido'] },
   fundo:   { modelo: 'nenhum', tokens: '0', tempo: 'segundos', custo: 'zero', tags: ['rascunho'] },

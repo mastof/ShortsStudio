@@ -1,0 +1,25 @@
+{
+  "name": "shortsstudio-motor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de animação do ShortsStudio: cenas prontas em 3 estilos (papercraft, 3D, mundo 3D com personagens 2D) a partir de um plano JSON.",
+  "scripts": {
+    "estudio": "remotion studio src/index.ts",
+    "bundle": "remotion bundle src/index.ts --out-dir build"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/cli": "4.0.547",
+    "@remotion/google-fonts": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3"
+  }
+}

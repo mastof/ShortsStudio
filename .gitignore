@@ -17,3 +17,10 @@ server/curtas-ajustes.bak*.json
 Thumbs.db
 docs/tutorial-claquinho/node_modules/
 docs/tutorial-claquinho/out/
+
+# Motor: dependências, pacote e conferências locais
+motor/node_modules/
+motor/build/
+motor/conferencia/
+motor/build-*/
+motor/public/*.wav

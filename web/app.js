@@ -127,7 +127,8 @@ async function telaCriar() {
     h('div.criar-centro',
       h('h1', 'Transforme ideias em vídeos'),
       h('p', 'Cole um link, envie um vídeo ou descreva o tema.'),
-      abas, caixa, arq, nota),
+      abas, caixa, arq, nota,
+      h('p.dica', 'Já tem o vídeo gravado? ', h('a', { href: '#/referencia' }, 'Edite no estilo de uma referência →'))),
     h('div.secao-cab', h('h2', 'Recentes'), h('a', { href: '#/biblioteca' }, 'Ver biblioteca →')),
     recentes.length ? h('div.projetos', recentes.map((p) => cartaoProjeto(p, { acoes: false })))
       : h('div.vazio', h('b', 'Nenhum projeto ainda'), 'O que você criar aparece aqui.')));
@@ -154,6 +155,7 @@ const PAGINAS = {
   cortes: (id) => import('./cortes.js').then((m) => m.abrirCortes(tela, id)),
   motion: (id) => import('./motion.js').then((m) => m.abrir(tela, id)),
   versoes: (id) => import('./versoes.js').then((m) => m.abrir(tela, id)),
+  referencia: () => import('./referencia.js').then((m) => m.abrir(tela)),
 };
 
 // Abas juntas: cada grupo mostra uma barra de subabas no topo da página.

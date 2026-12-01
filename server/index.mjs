@@ -120,13 +120,14 @@ async function api(req, res, url) {
   if (p[0] === 'gerar' && M === 'POST') {
     const b = await lerJson(req);
     if (p[1] === 'agente') return json(res, await gerar.gerarAgente(b));
+    if (p[1] === 'motor') return json(res, (await import('./motor.mjs')).gerarMotor(b));
     const f = { ideias: gerar.gerarIdeias, roteiro: gerar.gerarRoteiro, cenas: gerar.gerarCenas, voz: gerar.gerarVoz, imagem: gerar.gerarImagem, video: gerar.gerarVideo, agente: gerar.gerarAgente, fala: gerar.gerarFala, legenda: gerar.gerarLegenda, acervo: gerar.baixarAcervo, buscas: gerar.gerarBuscas, publicacao: gerar.gerarPublicacao, edicao: gerar.gerarEdicao, publicar: gerar.publicar, cortes: gerar.gerarCortes, 'cortes-link': gerar.baixarFonteCortes, 'narracao-pronta': gerar.narracaoPronta }[p[1]];
     if (f) return json(res, f(b));
   }
   if (p[0] === 'analisar' && p[1] === 'silencio' && M === 'POST') return json(res, await gerar.analisarSilencio(await lerJson(req)));
   if (p[0] === 'acervo' && p[1] === 'buscar' && M === 'POST') return json(res, await gerar.buscarAcervo(await lerJson(req)));
   // Módulos das telas: cada um responde às próprias rotas (/api/pesquisa/..., /api/assets/...).
-  if (['pesquisa', 'assets', 'thumbnails', 'prompts', 'sons', 'clacky', 'motion', 'versoes'].includes(p[0])) {
+  if (['pesquisa', 'assets', 'thumbnails', 'prompts', 'sons', 'clacky', 'motion', 'versoes', 'estiloref'].includes(p[0])) {
     const mod = await import(`./${p[0]}.mjs`);
     const v = await mod.api(p, M, q, req, res);
     if (v === RESPONDIDO) return;

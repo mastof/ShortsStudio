@@ -18,7 +18,7 @@ export async function api(caminho, { metodo = 'GET', corpo, bruto } = {}) {
 const ROTULOS = {
   '/gerar/roteiro': 'Escrevendo o roteiro', '/gerar/voz': 'Gerando a narração', '/gerar/fala': 'Gerando a fala', '/gerar/cenas': 'Planejando as cenas',
   '/gerar/buscas': 'Escolhendo os vídeos de acervo', '/gerar/imagem': 'Gerando imagem', '/gerar/video': 'Gerando clipe de vídeo', '/gerar/acervo': 'Baixando do acervo',
-  '/gerar/agente': 'Animando as cenas por código', '/gerar/legenda': 'Ouvindo a fala (legenda)', '/gerar/edicao': 'Planejando a edição', '/gerar/publicacao': 'Escrevendo título e descrição',
+  '/gerar/agente': 'Animando as cenas por código', '/gerar/motor': 'Motor rápido: animando as cenas', '/gerar/legenda': 'Ouvindo a fala (legenda)', '/gerar/edicao': 'Planejando a edição', '/gerar/publicacao': 'Escrevendo título e descrição',
   '/gerar/narracao-pronta': 'Medindo o seu áudio', '/requisitos/consertar': 'Preparando o que falta',
 };
 const fmtSeg = (s) => (s < 60 ? `${Math.floor(s)} s` : `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')} s`);

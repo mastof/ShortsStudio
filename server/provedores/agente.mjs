@@ -67,6 +67,23 @@ export async function perguntarClaude({ modelo, sistema, mensagem, cfg, timeout 
 }
 
 /**
+ * Claude Code olhando imagens (folhas de quadros de um vídeo): só a ferramenta Read, presa à pasta das imagens.
+ * Usa a assinatura do Claude Code (sem chave de API). Devolve o texto da resposta.
+ */
+export async function verImagensClaude({ modelo, mensagem, pasta, cfg, timeout = 300000 }) {
+  const exe = caminhoClaude(cfg);
+  if (!(await existe(exe))) throw new Error(`Claude Code não encontrado em ${exe}.`);
+  const args = ['-p', '--safe-mode', '--no-session-persistence', '--output-format', 'json', '--tools', 'Read', '--allowedTools', 'Read', '--add-dir', pasta];
+  if (modelo) args.push('--model', modelo);
+  const r = await rodar(exe, args, { entrada: mensagem, cwd: pasta, env: ambienteClaude(), timeout });
+  let j; try { j = JSON.parse(r.texto.trim().split('\n').filter(Boolean).pop()); } catch { /* abaixo */ }
+  if (!j) throw new Error(explicarErroClaude(r.stderr || r.texto));
+  if (j.usage) import('../uso.mjs').then((m) => m.registrarTexto(j.usage, j.total_cost_usd)).catch(() => {});
+  if (j.is_error || j.subtype !== 'success') throw new Error(explicarErroClaude(j.result || j.subtype));
+  return String(j.result ?? '').trim();
+}
+
+/**
  * Pesquisa na web pelo Claude Code (WebSearch + WebFetch) antes do roteiro de história real/curiosidade:
  * devolve fatos concretos (nomes, lugares, datas, números), cada um com a fonte, para o roteiro não ficar genérico.
  */

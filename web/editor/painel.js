@@ -12,7 +12,7 @@ export function montarPainelEsquerdo(ed, raiz) {
   const corpo = h('div.aba-corpo');
   // Abas personalizáveis: arrastar para reordenar, × para fechar, + para reabrir, ⇄ para trocar o painel de lado.
   // A arrumação fica guardada neste navegador.
-  const ABAS = { midia: 'Mídia', elementos: 'Texto', legendas: 'Legenda', transicoes: 'Transição', sfx: 'SFX', ia: 'IA' };
+  const ABAS = { midia: 'Mídia', elementos: 'Texto', legendas: 'Legenda', transicoes: 'Transição', sfx: 'SFX', ia: 'IA', ref: 'Referência' };
   const CHAVE = 'ss.ed-abas';
   const lerArrumacao = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch { return null; } };
   const salvo = lerArrumacao() || {};
@@ -215,6 +215,35 @@ export function montarPainelEsquerdo(ed, raiz) {
     return [h('p.dica', '▶ ouve, + põe na agulha. Sons livres de direitos; os que pedem crédito avisam.'), busca, subabas, lista];
   }
 
+  // ---------- Editar pela referência ----------
+  // O formulário fica guardado: trocar de aba e voltar não perde as referências já enviadas.
+  let refUI = null;
+  async function abaReferencia() {
+    if (refUI) return [refUI];
+    const { formReferencia, editarPelaReferencia, cartaoAnalise } = await import('./referencia.js');
+    const form = await formReferencia();
+    ed.refForm = form;
+    const estado = h('pre.log');
+    const log = (l) => { estado.textContent = (estado.textContent + '\n' + l).trim().split('\n').slice(-14).join('\n'); };
+    const resultado = h('div.ref-resultado');
+    const bIr = h('button.botao.primario.cheio', '✦ Analisar e editar no estilo');
+    ed.rodarReferencia = async (pedido) => {
+      bIr.disabled = true; estado.textContent = ''; resultado.replaceChildren();
+      try {
+        const r = await editarPelaReferencia(ed, pedido, log);
+        resultado.replaceChildren(...r.analises.map(cartaoAnalise), h('p', h('b', r.usouIA ? 'Receita da IA: ' : 'Receita pelas medidas: '), r.explicacao), h('ul', r.feito.map((f) => h('li', f))));
+        aviso(`Edição no estilo da referência aplicada (${r.feito.length} passos). Ctrl+Z desfaz.`, 'ok', 6000);
+      } catch (err) { aviso(err.message, 'erro', 9000); log('Erro: ' + err.message); }
+      bIr.disabled = false;
+    };
+    bIr.addEventListener('click', () => ed.rodarReferencia(form.valor()));
+    const ult = ed.projeto.referencia;
+    if (ult?.analises?.length) resultado.append(h('small.dica', 'Última edição pela referência:'), ...ult.analises.map(cartaoAnalise), h('p', ult.explicacao || ''));
+    refUI = h('div', h('h4', 'Editar pela referência'), form.el, bIr, estado, resultado);
+    return [refUI];
+  }
+  ed.abrirAba = (id) => { if (!ABAS[id]) return; if (!ordem.includes(id)) ordem.push(id); atual = id; guardar(); pintarBarra(); return pintar(); };
+
   // ---------- IA ----------
   async function abaIA() {
     const caixa = h('div');
@@ -296,6 +325,7 @@ export function montarPainelEsquerdo(ed, raiz) {
     for (const b of barra.querySelectorAll('[data-aba]')) b.classList.toggle('on', b.dataset.aba === atual);
     if (atual !== 'sfx' && !tocador.paused) tocador.pause();
     if (atual === 'sfx') { if (corpo.dataset.aba === 'sfx') return; corpo.replaceChildren(h('p.dica', 'Carregando sons…')); try { const f = await abaSfx(); if (vez === pintando) { corpo.replaceChildren(...f); corpo.dataset.aba = 'sfx'; } } catch (e) { corpo.replaceChildren(h('p.erro', e.message)); } return; }
+    if (atual === 'ref') { if (corpo.dataset.aba === 'ref') return; corpo.replaceChildren(h('p.dica', 'Carregando…')); const f = await abaReferencia(); if (vez === pintando) { corpo.replaceChildren(...f); corpo.dataset.aba = 'ref'; } return; }
     if (atual === 'ia') { if (corpo.dataset.aba === 'ia') return; corpo.replaceChildren(h('p.dica', 'Carregando…')); const f = await abaIA(); if (vez === pintando) { corpo.replaceChildren(...f); corpo.dataset.aba = 'ia'; } return; }
     corpo.dataset.aba = atual;
     corpo.replaceChildren(...[atual === 'midia' ? abaMidia() : atual === 'legendas' ? abaLegendas() : atual === 'transicoes' ? abaTransicoes() : abaElementos()].flat(3).filter(Boolean));

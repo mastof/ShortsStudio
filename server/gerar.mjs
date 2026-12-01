@@ -93,7 +93,7 @@ export async function listarConexoes() {
       valores: Object.fromEntries((item.campos || []).map((f) => [f.id, f.segredo ? (cfg[f.id] ? '••••' + String(cfg[f.id]).slice(-4) : '') : (cfg[f.id] ?? '')])),
     });
   }
-  return { itens, padroes: c.padroes || {}, tiposConteudo: TIPOS_CONTEUDO, estilosImagem: ESTILOS_IMAGEM, estilosAgente: ESTILOS_AGENTE.map(({ id, nome, resumo, grupo }) => ({ id, nome, resumo, grupo: grupo || 'Estilos da casa', consumo: CONSUMO_ESTILO[id] || CONSUMO_PADRAO })), consumoModos: CONSUMO_MODOS };
+  return { itens, padroes: c.padroes || {}, tiposConteudo: TIPOS_CONTEUDO, estilosImagem: ESTILOS_IMAGEM, estilosAgente: ESTILOS_AGENTE.map(({ id, nome, resumo, grupo }) => ({ id, nome, resumo, grupo: grupo || 'Estilos da casa', consumo: CONSUMO_ESTILO[id] || CONSUMO_PADRAO })), consumoModos: CONSUMO_MODOS, estilosMotor: (await import('./motor.mjs')).ESTILOS_MOTOR };
 }
 export async function salvarConexao(id, valores) {
   const P = await provedores();

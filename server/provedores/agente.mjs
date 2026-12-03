@@ -24,6 +24,8 @@ export function explicarErroClaude(msg) {
   if (/OAuth session expired|Failed to authenticate|Invalid API key|Please run \/login|not logged in/i.test(m)) {
     return 'O login do Claude Code expirou. Abra um terminal, rode "claude", digite /login, entre na sua conta e tente de novo.';
   }
+  if (/error_max_turns|max turns/i.test(m)) return 'O agente chegou ao limite de turnos desta animação e foi parado para não gastar mais.';
+  if (/error_max_budget|max.?budget/i.test(m)) return 'O agente chegou ao limite de gasto (US$) desta animação e foi parado.';
   if (/usage limit|rate limit|limit reached/i.test(m)) return `Limite de uso da assinatura do Claude atingido. Espere a renovação. Detalhe: ${m.slice(0, 200)}`;
   return `O Claude Code falhou: ${m.slice(0, 400) || 'sem mensagem'}`;
 }

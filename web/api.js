@@ -56,7 +56,8 @@ export function processo(titulo, { etapas = null, aoCancelar = null } = {}) {
     uso(u) { if (fechado || !u?.total) return; usoEl.hidden = false; usoEl.textContent = `🔤 ${fmtTokens(u.total)} tokens` + (u.custoUsd ? ` · ≈ US$ ${u.custoUsd.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''); },
     fechar(depois = 0) { if (fechado) return; fechado = true; clearInterval(relogio); setTimeout(() => el.remove(), depois); },
     ok(msg) { el.classList.remove('indeterminado'); el.classList.add('ok'); barra.firstChild.style.width = '100%'; pct.textContent = '✓'; linha.textContent = msg || 'Pronto.'; if (passos) [...passos.children].forEach((li) => { li.classList.add('feita'); li.classList.remove('atual'); }); api_.fechar(2600); },
-    erro(msg) { el.classList.remove('indeterminado'); el.classList.add('falhou'); pct.textContent = '!'; linha.textContent = msg || 'Falhou.'; api_.fechar(7000); },
+    // O erro fica 1 min (antes sumia em 7 s, sem dar tempo de ler o motivo); clicar fecha.
+    erro(msg) { el.classList.remove('indeterminado'); el.classList.add('falhou'); pct.textContent = '!'; linha.textContent = msg || 'Falhou.'; el.title = 'Clique para fechar'; el.addEventListener('click', () => el.remove()); api_.fechar(60000); },
   };
   return api_;
 }

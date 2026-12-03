@@ -8,8 +8,9 @@ import path from 'node:path';
 import { ambienteClaude, caminhoClaude, explicarErroClaude } from './provedores/agente.mjs';
 import { deUsage, somar } from './uso.mjs';
 
-// Ambiente do agente: sem tarefas em segundo plano e com tempo de sobra para comandos longos (render de milhares de quadros).
-const ambienteAgente = () => ({ ...ambienteClaude(), CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1', BASH_DEFAULT_TIMEOUT_MS: '1800000', BASH_MAX_TIMEOUT_MS: '3600000' });
+// Ambiente do agente: sem tarefas em segundo plano. Comando comum para em 10 min; o render longo pode pedir até 30 min
+// (antes eram 30/60 min: um comando travado, como um npm install ou download, segurava o trabalho por uma hora).
+const ambienteAgente = () => ({ ...ambienteClaude(), CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1', BASH_DEFAULT_TIMEOUT_MS: '600000', BASH_MAX_TIMEOUT_MS: '1800000' });
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const resumir = (v, n = 160) => { const s = (typeof v === 'string' ? v : JSON.stringify(v ?? '')).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
@@ -33,10 +34,20 @@ export const arquivoEstado = (pasta) => path.join(pasta, 'estado.json');
 export async function lerEstado(pasta) { try { return JSON.parse(await fsp.readFile(arquivoEstado(pasta), 'utf8')); } catch { return null; } }
 async function gravarEstado(pasta, dados) { const atual = (await lerEstado(pasta)) || {}; await fsp.writeFile(arquivoEstado(pasta), JSON.stringify({ ...atual, ...dados }, null, 1)); }
 
-/** Inicia o Claude Code solto na pasta. `continuar` retoma a conversa anterior daquela pasta. */
-export async function iniciarAgente({ pasta, prompt, cfg, extra = {}, continuar = false }) {
+/**
+ * Limites de uma animação: { minutos, tokens, turnos, usd? } (estilos.mjs → limitesDoEstilo). Viram { ate, tokens, base }
+ * no estado.json: "ate" é a hora limite e "base" os tokens já gastos antes (uma retomada pedida pelo usuário ganha
+ * orçamento novo; a cobrança automática do saida.mp4 continua no MESMO orçamento).
+ */
+export function limitesParaEstado(lim, usoAntes) {
+  if (!lim) return null;
+  return { ate: Date.now() + lim.minutos * 60_000, minutos: lim.minutos, tokens: lim.tokens, tokensMi: lim.tokensMi, turnos: lim.turnos, usd: lim.usd || null, base: usoAntes?.total || 0 };
+}
+
+/** Inicia o Claude Code solto na pasta. `continuar` retoma a conversa anterior daquela pasta. `limites`: ver limitesParaEstado. */
+export async function iniciarAgente({ pasta, prompt, cfg, extra = {}, continuar = false, limites = null }) {
   const exe = caminhoClaude(cfg);
-  try { await fsp.access(exe); } catch { throw new Error(`Claude Code não encontrado em ${exe}. Corrija o caminho em Conexões.`); }
+  try { await fsp.access(exe); } catch { throw new Error(`Claude Code não encontrado em ${exe}. Instale o Claude Code (claude.com/claude-code) ou corrija o caminho em Conexões → Claude Code (agente).`); }
   const ferramentas = String(cfg?.ferramentas || 'Read,Edit,Write,Glob,Grep,Bash').trim();
   // Sem tarefas em segundo plano: no modo -p a sessão ACABA quando o agente para de responder; se ele deixa o render
   // rodando "em segundo plano" e diz "vou esperar", nunca volta para montar o saida.mp4 (era a falha mais comum).
@@ -48,6 +59,10 @@ export async function iniciarAgente({ pasta, prompt, cfg, extra = {}, continuar 
   // Tokens: cada rodada conta do ponto do log em que começou; as rodadas anteriores (retomadas) ficam somadas em usoAnterior.
   const ant = (await lerEstado(pasta)) || {};
   const usoAnterior = continuar ? somar(ant.usoAnterior, ant.usoRodada) : null;
+  // Sem limites novos (cobrança automática do saida.mp4), vale o que já estava no estado: mesmo prazo e mesmo orçamento.
+  const lim = limites || (continuar ? ant.limites : null) || null;
+  if (lim?.turnos) args.push('--max-turns', String(lim.turnos));
+  if (lim?.usd) args.push('--max-budget-usd', String(lim.usd));
   let logInicio = 0; if (process.platform !== 'win32') { try { logInicio = (await fsp.stat(log)).size; } catch { /* log novo */ } }
   let pid;
   if (process.platform === 'win32') pid = await iniciarNoWindows({ exe, args, pasta, prompt, log });
@@ -61,7 +76,7 @@ export async function iniciarAgente({ pasta, prompt, cfg, extra = {}, continuar 
     fs.closeSync(saida);
     pid = filho.pid;
   }
-  await gravarEstado(pasta, { ...extra, pid, estado: 'rodando', usoAnterior, usoRodada: null, uso: usoAnterior, logInicio, inicio: Date.now(), retomadas: continuar ? ((await lerEstado(pasta))?.retomadas || 0) + 1 : 0 });
+  await gravarEstado(pasta, { ...extra, pid, estado: 'rodando', usoAnterior, usoRodada: null, uso: usoAnterior, logInicio, inicio: Date.now(), retomadas: continuar ? ((await lerEstado(pasta))?.retomadas || 0) + 1 : 0, limites: lim, motivo: null });
   return pid;
 }
 
@@ -157,6 +172,21 @@ export async function acompanharAgente(pasta, aoLog, sinal = {}) {
     }
     await gravarUso(false);
     const est = await lerEstado(pasta);
+    // Limites de tempo e de tokens (o --max-turns o próprio Claude Code respeita). Antes não havia nenhum: um agente
+    // perdido (instalando coisas, repetindo um erro) rodava 75 min e gastava 15 milhões de tokens até falhar.
+    const lim = est?.limites;
+    if (lim && !resultado) {
+      const gasto = (somar(est0?.usoAnterior, usoAgora())?.total || 0) - (lim.base || 0);
+      const passouTempo = lim.ate && Date.now() > lim.ate;
+      if (passouTempo || (lim.tokens && gasto > lim.tokens)) {
+        await gravarUso(true);
+        await pararAgente(pasta);
+        const motivo = passouTempo ? `passou do limite de ${lim.minutos} min` : `passou do limite de ≈ ${lim.tokensMi} milhões de tokens`;
+        await gravarEstado(pasta, { estado: 'limite', motivo, fim: Date.now() });
+        aoLog(`[encerrado pelo programa: ${motivo}]`);
+        return { ok: false, limite: true, erro: `A animação ${motivo} e foi encerrada para não gastar mais.` };
+      }
+    }
     const pid = est?.pid ?? est0?.pid;
     // O PID não basta: com --continue o Claude Code se reabre em outro processo e o PID guardado some em segundos
     // enquanto o trabalho segue escrevendo no log. Só conta como parado se o log também ficou 90 s sem crescer.

@@ -95,7 +95,7 @@ Em **Conexões** o app mostra, para cada serviço, se ele é grátis, se usa uma
 
 ## Como abrir
 
-Precisa de **Node 24** e **ffmpeg** no PATH. Não há dependências npm.
+Precisa de **Node 24** e **ffmpeg** no PATH (no Windows: `winget install Gyan.FFmpeg`, depois feche e abra o terminal). O servidor não tem dependências npm; o **Motor rápido** (pasta `motor/`) instala as dele sozinho no primeiro uso (cerca de 300 MB, mais um navegador sem janela que o Remotion baixa no primeiro render). Se algo falhar, o registro completo fica em `render.log`, na pasta `motor/` do projeto.
 
 ```
 node server/index.mjs
@@ -105,7 +105,7 @@ Ou dois cliques em `abrir.cmd` no Windows. Depois abra http://localhost:4830.
 
 Opcional, para recursos extras:
 - **Voz (Edge TTS, Kokoro, Whisper, Piper)**: o app cria o ambiente Python dele na pasta `py\.venv` e instala tudo sozinho. O Edge TTS se instala na primeira narração; para o Kokoro e o Whisper (tempo de cada palavra, perto de 1 GB), abra Conexões, clique em Testar no cartão "Kokoro (local)" e depois em Instalar. Ele usa o [uv](https://docs.astral.sh/uv/) se você tiver (o uv baixa o Python sozinho) ou um Python 3.10–3.12 já instalado. Sem nenhum dos dois, rode no PowerShell `winget install --id=astral-sh.uv -e` e clique em Instalar de novo.
-- **Claude Code** logado, para a animação por código e para editar com IA.
+- **Claude Code** logado, para a animação por código e para editar com IA. Cada animação por código tem limite de tempo, de turnos e de tokens (o padrão sai da estimativa do estilo; mude em Conexões → Claude Code (agente)). Antes de começar, o app confere o que o estilo precisa e mostra quanto deve gastar. Se o agente não conseguir, ele explica o que falta (arquivo `FALTA.md`), e o registro completo fica em `agente.log`, na pasta `agente/` do projeto.
 - **Blender**, para os estilos 3D.
 
 ## Pastas

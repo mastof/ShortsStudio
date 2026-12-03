@@ -161,21 +161,110 @@ async function precisaEmpacotar() {
   } catch { return true; }
 }
 
-function remotion(args, aoLinha) {
+// Sem cores nem cursor de terminal: o log fica legível no arquivo e na tela.
+const semAnsi = (s) => String(s).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
+// Avisos do three.js e do Chrome que não são erro (não entram na mensagem de falha).
+const RUIDO = /THREE\.|deprecated|has been removed|^\s*Tab \d+,|Rendered \d+\/\d+|Encoded \d+\/\d+|time remaining/i;
+const SEM_SAIDA_MS = 5 * 60 * 1000; // o render imprime a cada quadro; 5 min calado é travamento
+
+/** Mata o processo e os filhos (o Remotion abre um Chrome por aba e o ffmpeg). */
+function matar(p) {
+  if (!p || p.exitCode != null) return;
+  if (process.platform === 'win32') spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }).on('error', () => {});
+  else { try { process.kill(p.pid, 'SIGKILL'); } catch { /* já saiu */ } }
+}
+
+/** Explica a falha do motor para quem não é programador, a partir do que o Remotion escreveu. */
+export function explicarFalhaMotor(texto) {
+  const t = semAnsi(texto);
+  if (/ENOTFOUND|getaddrinfo|ECONNRESET|ETIMEDOUT|socket hang up|download.*(fail|erro)|Failed to download/i.test(t)) return 'Na primeira vez o motor baixa um navegador sem janela (Chrome Headless Shell, ~100 MB) e não conseguiu. Confira a internet (e se o antivírus ou um proxy não bloqueia) e tente de novo.';
+  if (/delayRender|Timeout.*exceeded|timed out after/i.test(t)) return 'Uma cena demorou demais para carregar (fonte do Google, modelo 3D ou textura). Confira a internet e tente de novo; se repetir, troque de estilo.';
+  if (/out of memory|ENOMEM|Target closed|Page crashed|crashed|Protocol error|Session closed|browser has disconnected/i.test(t)) return 'O navegador do motor caiu no meio do render (geralmente falta de memória ou de placa de vídeo). Feche outros programas e tente de novo.';
+  if (/WebGL|GL_|angle|swiftshader|context lost/i.test(t)) return 'A placa de vídeo não conseguiu desenhar as cenas 3D (WebGL).';
+  if (/ENOSPC|no space left/i.test(t)) return 'O disco está cheio: libere espaço e tente de novo.';
+  if (/EPERM|EACCES|operation not permitted|access is denied|acesso negado/i.test(t)) return 'O Windows não deixou o motor gravar ou abrir um arquivo (antivírus ou pasta protegida). Tente tirar o ShortsStudio de pastas sincronizadas (OneDrive) ou liberar no antivírus.';
+  return '';
+}
+
+/**
+ * Roda a CLI do Remotion. Tudo o que ela escreve vai para `logArq`; se ficar calada por 5 min é dada como travada.
+ * `tarefa.cancelar` passa a matar o processo (antes o render seguia sozinho depois de cancelar).
+ */
+function remotion(args, { aoLinha, logArq, tarefa, etapa = 'o render' } = {}) {
   return new Promise((ok, erro) => {
     const p = spawn(process.execPath, [CLI, ...args], { cwd: PASTA, windowsHide: true });
-    let resto = '', tudo = '';
-    const ler = (d) => { const s = String(d); tudo = (tudo + s).slice(-6000); resto += s; const ls = resto.split(/\r?\n|\r/); resto = ls.pop(); for (const l of ls) aoLinha?.(l); };
+    const arq = logArq ? fs.createWriteStream(logArq, { flags: 'a' }) : null;
+    arq?.write(`\n=== ${new Date().toISOString()} remotion ${args.join(' ')}\n`);
+    let resto = '', util = [], ultimaSaida = Date.now(), travou = false, cabecaErro = [];
+    const ler = (d) => {
+      ultimaSaida = Date.now();
+      const s = semAnsi(d); resto += s;
+      const ls = resto.split(/\r?\n|\r/); resto = ls.pop();
+      for (const l of ls) {
+        if (!l.trim()) continue;
+        if (!/Rendered \d+\/\d+|Encoded \d+\/\d+/.test(l)) arq?.write(l + '\n');
+        // A 1ª linha do erro do Remotion (quadro e tipo) fica à parte: a pilha que vem depois a tiraria das 40 últimas.
+        if (cabecaErro.length === 1) cabecaErro.push(l.trim());
+        if (!cabecaErro.length && /error occurred while rendering frame \d+/i.test(l)) cabecaErro.push(l.trim());
+        if (!RUIDO.test(l)) { util.push(l.trim()); if (util.length > 40) util.shift(); }
+        aoLinha?.(l);
+      }
+    };
     p.stdout.on('data', ler); p.stderr.on('data', ler);
-    p.on('error', erro);
-    p.on('close', (c) => (c === 0 ? ok() : erro(new Error('O motor falhou: ' + tudo.split('\n').filter((l) => /error|erro/i.test(l)).slice(-3).join(' ').slice(0, 400)))));
+    const vigia = setInterval(() => { if (Date.now() - ultimaSaida > SEM_SAIDA_MS) { travou = true; matar(p); } }, 15000);
+    const cancelarAntes = tarefa?.cancelar;
+    if (tarefa) tarefa.cancelar = () => { matar(p); cancelarAntes?.(); };
+    const fim = () => { clearInterval(vigia); if (tarefa) tarefa.cancelar = cancelarAntes; arq?.end(); };
+    p.on('error', (e) => { fim(); erro(e); });
+    p.on('close', (c) => {
+      fim();
+      if (c === 0 && !travou) return ok();
+      const e = new Error();
+      e.saida = [...cabecaErro, ...util].join('\n');
+      if (tarefa?.estado === 'erro') e.message = 'Cancelada';
+      else if (travou) e.message = `O motor parou de responder durante ${etapa} (5 min sem nenhum sinal) e foi encerrado.`;
+      else {
+        const linhas = cabecaErro.length ? cabecaErro : util.filter((l) => /error|erro|exception|failed|falhou|cannot|could not/i.test(l));
+        e.message = `O motor falhou durante ${etapa}: ${(linhas.length ? linhas : util).slice(-3).join(' | ').slice(0, 500) || 'código ' + c}`;
+      }
+      e.travou = travou;
+      erro(e);
+    });
   });
+}
+
+// ffmpeg para juntar a narração: o do sistema (PATH ou SHORTS_FFMPEG) e, se não houver, o que vem dentro do Remotion.
+let ffmpegAchado = null;
+async function ffmpegDoMotor() {
+  if (ffmpegAchado) return ffmpegAchado;
+  const { PADRAO } = await import('./provedores/comum.mjs');
+  try { const r = await rodar(PADRAO.ffmpeg, ['-version'], { limiteMs: 15000 }); if (r.codigo === 0) return (ffmpegAchado = PADRAO.ffmpeg); } catch { /* não está no PATH */ }
+  const base = path.join(PASTA, 'node_modules', '@remotion');
+  for (const d of fs.existsSync(base) ? fs.readdirSync(base) : []) {
+    if (!d.startsWith('compositor-')) continue;
+    const exe = path.join(base, d, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+    if (fs.existsSync(exe)) return (ffmpegAchado = exe);
+  }
+  throw new Error('Não achei o ffmpeg para juntar a narração. Instale com: winget install Gyan.FFmpeg (depois feche e abra o ShortsStudio).');
+}
+
+/** Primeira vez: baixa as dependências do motor (npm ci em motor/), sem o usuário precisar abrir terminal. */
+async function instalarMotor(log, progresso) {
+  const npm = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (!fs.existsSync(npm)) throw new Error('O motor não está instalado e não achei o npm junto do Node. Abra um terminal na pasta motor/ e rode: npm install');
+  progresso(0.04, 'Instalando o motor (só na primeira vez, 1–3 min)');
+  log('Instalando o motor (npm ci em motor/, ~300 MB, só na primeira vez)…');
+  const r = await rodar(process.execPath, [npm, 'ci', '--no-fund', '--no-audit'], { cwd: PASTA, limiteMs: 15 * 60 * 1000 });
+  if (r.codigo !== 0 || !fs.existsSync(CLI)) {
+    const fim = semAnsi(r.erro || r.saida).trim().split(/\r?\n/).slice(-4).join(' | ');
+    throw new Error('Não consegui instalar o motor (npm ci em motor/): ' + fim.slice(0, 400) + ' — confira a internet ou rode "npm install" na pasta motor/.');
+  }
+  log('✓ Motor instalado.');
 }
 
 /** Gera as cenas do projeto com o motor e registra o vídeo na mídia (e nas Versões). */
 export function gerarMotor({ projeto: id, estilo = 'hibrido', provedor, modelo }) {
-  return criarTarefa('Motor rápido', async ({ log, progresso }) => {
-    if (!fs.existsSync(CLI)) throw new Error('O motor não está instalado. Abra a pasta motor/ e rode: npm install');
+  return criarTarefa('Motor rápido', async ({ log, progresso, tarefa }) => {
     estilo = umDe(estilo, ESTILOS_MOTOR.map((e) => e.id), 'hibrido');
     const look = CAT.estilos.find((e) => e.id === estilo) || {};
     const tecnica = look.tecnica || estilo;
@@ -183,7 +272,14 @@ export function gerarMotor({ projeto: id, estilo = 'hibrido', provedor, modelo }
     const frases = p.narracao?.frases;
     if (!frases?.length) throw new Error('Gere a narração antes: as cenas seguem o tempo da voz.');
     const nar = p.midia.find((m) => m.id === p.narracao.midia);
-    progresso(0.03, 'Montando o plano das cenas');
+    if (!nar) throw new Error('Não achei o áudio da narração na mídia do projeto. Gere a narração de novo.');
+    if (!fs.existsSync(CLI)) await instalarMotor(log, progresso);
+    // Antes de animar: sem ffmpeg/ffprobe o render inteiro se perdia no último passo (o erro aparecia depois de 92%).
+    const ffmpeg = await ffmpegDoMotor();
+    const { PADRAO } = await import('./provedores/comum.mjs');
+    const temFfprobe = await rodar(PADRAO.ffprobe, ['-version'], { limiteMs: 15000 }).then((r) => r.codigo === 0, () => false);
+    if (!temFfprobe) throw new Error('Não achei o ffprobe (vem junto com o FFmpeg), que mede o vídeo pronto. Instale com: winget install Gyan.FFmpeg e depois feche e abra o ShortsStudio.');
+    progresso(0.06, 'Montando o plano das cenas');
     log(`Plano das cenas (${frases.length} frases) com ${provedor || 'regras'}…`);
     const plano = await planejar({ frases, tema: p.roteiro?.tema || p.nome, provedor, modelo, log, tecnica });
     const dur = nar.duracao;
@@ -191,28 +287,68 @@ export function gerarMotor({ projeto: id, estilo = 'hibrido', provedor, modelo }
     for (const [i, c] of cenas.entries()) log(`  ${i + 1}. ${c.tipo} · ${c.lugar} · ${c.estacao} · ${c.hora}${c.texto ? ' · "' + c.texto + '"' : ''}`);
     const pasta = path.join(projetos.pastaDo(id), 'motor', `${estilo}-${novoId(4)}`);
     await fsp.mkdir(pasta, { recursive: true });
+    const logArq = path.join(pasta, 'render.log');
     const props = { estilo: tecnica, look: estilo, tema: look.tema || null, largura: p.largura || 1080, altura: p.altura || 1920, fps: p.fps || 30, duracao: dur, audio: null, palavras: p.narracao.palavras || [], personagens: plano.personagens, cenas };
     const arqPlano = path.join(pasta, 'plano.json');
     await fsp.writeFile(arqPlano, JSON.stringify(props, null, 1));
-    if (await precisaEmpacotar()) { progresso(0.08, 'Preparando o motor (só na primeira vez)'); log('Preparando o motor (empacotando, ~30 s, só quando o motor muda)…'); await remotion(['bundle', 'src/index.ts', '--out-dir', 'build'], null); }
-    progresso(0.12, 'Animando as cenas');
-    log(`Animando ${cenas.length} cenas no estilo ${ESTILOS_MOTOR.find((e) => e.id === estilo).nome}…`);
+    const comLog = (e) => { e.message += ` (detalhes em ${logArq})`; return e; };
+    if (await precisaEmpacotar()) {
+      progresso(0.08, 'Preparando o motor (só na primeira vez)'); log('Preparando o motor (empacotando, ~30 s, só quando o motor muda)…');
+      try { await remotion(['bundle', 'src/index.ts', '--out-dir', 'build'], { logArq, tarefa, etapa: 'a preparação do motor' }); }
+      catch (e) { throw comLog(e); }
+    }
+    const nomeEstilo = ESTILOS_MOTOR.find((e) => e.id === estilo).nome;
     const mudo = path.join(pasta, 'cenas-mudo.mp4');
     const inicio = Date.now();
-    await remotion(['render', 'build', 'Motor', mudo, `--props=${arqPlano}`, '--codec=h264', '--crf=19', '--concurrency=50%'], (l) => {
-      const m = /Rendered (\d+)\/(\d+)/.exec(l); if (m) progresso(0.12 + 0.8 * (Number(m[1]) / Number(m[2])), `Animando: quadro ${m[1]} de ${m[2]}`);
-    });
-    progresso(0.94, 'Juntando a narração');
+    const animar = (extra) => {
+      progresso(0.12, 'Animando as cenas (na primeira vez baixa o navegador do motor)');
+      let ultimo = 0;
+      return remotion(['render', 'build', 'Motor', mudo, `--props=${arqPlano}`, '--codec=h264', '--crf=19', ...extra], {
+        logArq, tarefa, etapa: 'a animação das cenas',
+        aoLinha: (l) => {
+          let m = /Rendered (\d+)\/(\d+)/.exec(l);
+          if (m) { const f = Number(m[1]) / Number(m[2]); progresso(0.12 + 0.74 * f, `Animando: quadro ${m[1]} de ${m[2]}`); if (f - ultimo >= 0.25 || f === 1) { ultimo = f; log(`  quadro ${m[1]} de ${m[2]}`); } return; }
+          m = /Encoded (\d+)\/(\d+)/.exec(l);
+          if (m) { progresso(0.86 + 0.04 * (Number(m[1]) / Number(m[2])), `Fechando o vídeo: ${m[1]} de ${m[2]}`); return; }
+          if (/Downloading|Chrome Headless|Getting composition|Stitching|Muxing|Combining/i.test(l)) log('  ' + l.trim().slice(0, 160));
+        },
+      });
+    };
+    log(`Animando ${cenas.length} cenas no estilo ${nomeEstilo}…`);
+    try { await animar(['--concurrency=50%']); }
+    catch (e) {
+      if (e.message === 'Cancelada' || tarefa.estado === 'erro') throw e;
+      const saida = e.saida || e.message, dica = explicarFalhaMotor(saida);
+      // Erro de código numa cena (o mesmo quadro falha sempre): repetir só gastaria tempo. Diz qual quadro e para.
+      const quadro = /error occurred while rendering frame (\d+)/i.exec(saida)?.[1];
+      if (quadro && /TypeError|ReferenceError|RangeError|SyntaxError|Cannot read properties|is not a function|is not defined/.test(saida)) {
+        const seg = (Number(quadro) / props.fps).toFixed(1).replace('.', ',');
+        e.message = `Uma cena do motor deu erro no quadro ${quadro} (perto de ${seg} s): ${e.message.replace(/^O motor falhou durante a animação das cenas: /, '')}. É um defeito do motor, não do seu PC: tente outro estilo (ou gere de novo, para sair outro plano) e, se puder, mande o render.log para o autor.`;
+        throw comLog(e);
+      }
+      // Falha do ambiente (memória, navegador que caiu, travamento): 2ª tentativa mais leve, com 2 abas; se o erro for
+      // de WebGL, desenha o 3D por software (bem mais lento, mas funciona sem placa de vídeo boa).
+      const gl = /WebGL|GL_|angle|context lost|GPU/i.test(saida);
+      log('⚠ ' + e.message + (dica ? ' ' + dica : ''));
+      log(gl ? 'Tentando de novo em modo seguro (bem mais devagar: 2 abas e desenho 3D por software)…' : 'Tentando de novo em modo seguro (mais devagar: 2 abas por vez)…');
+      try { await animar(gl ? ['--concurrency=2', '--gl=swangle'] : ['--concurrency=2']); }
+      catch (e2) { const d2 = explicarFalhaMotor(e2.saida || e2.message) || dica; e2.message += d2 ? ' ' + d2 : ''; throw comLog(e2); }
+    }
+    progresso(0.92, 'Juntando a narração');
+    log('Juntando a narração…');
     const final = await projetos.novoArquivoMidia(id, `cenas-motor-${estilo}`, 'mp4');
     const a = projetos.caminhoMidia(id, nar.arquivo);
-    const r = await rodar('ffmpeg', ['-y', '-v', 'error', '-i', mudo, '-i', a, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final]);
-    if (r.codigo !== 0) throw new Error('Não consegui juntar a narração: ' + r.erro.slice(0, 300));
+    const r = await rodar(ffmpeg, ['-y', '-v', 'error', '-i', mudo, '-i', a, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], { limiteMs: 5 * 60 * 1000 })
+      .catch((e) => ({ codigo: 1, erro: e.message }));
+    if (r.codigo !== 0) throw new Error(`Não consegui juntar a narração com ${path.basename(ffmpeg)}: ${String(r.erro).trim().slice(-300)} (o vídeo sem som ficou em ${mudo})`);
     await fsp.rm(mudo, { force: true });
-    const midia = await projetos.registrarMidia(id, final, `Cenas (motor: ${ESTILOS_MOTOR.find((e) => e.id === estilo).nome})`, { origem: 'motor', pasta, estilo });
+    progresso(0.97, 'Guardando o vídeo');
+    const midia = await projetos.registrarMidia(id, final, `Cenas (motor: ${nomeEstilo})`, { origem: 'motor', pasta, estilo });
     const atual = await projetos.ler(id); atual.midia.push(midia); await projetos.salvar(id, atual);
     log(`✓ Pronto em ${Math.round((Date.now() - inicio) / 1000)} s.`);
     let versao = null;
-    try { versao = (await (await import('./versoes.mjs')).salvarVersao(id, { tipo: 'motor', mudanca: `Motor rápido (${ESTILOS_MOTOR.find((e) => e.id === estilo).nome})`, pedido: 'Plano: ' + cenas.map((c) => c.tipo).join(', '), video: final, estilo })).n; } catch (e) { log('Não consegui guardar a versão: ' + e.message); }
+    try { versao = (await (await import('./versoes.mjs')).salvarVersao(id, { tipo: 'motor', mudanca: `Motor rápido (${nomeEstilo})`, pedido: 'Plano: ' + cenas.map((c) => c.tipo).join(', '), video: final, estilo })).n; } catch (e) { log('Não consegui guardar a versão: ' + e.message); }
+    progresso(1, 'Pronto');
     return { midia, plano: props, versao };
   });
 }

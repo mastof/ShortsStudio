@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { rodar } from './util.mjs';
 import { instalarVoz, sitePackages } from './provedores/ambientePy.mjs';
-import { PADRAO } from './provedores/comum.mjs';
+import { PADRAO, RAIZ } from './provedores/comum.mjs';
 
 const existe = async (p) => { try { await fs.access(p); return true; } catch { return false; } };
 const PY_VOZ = () => PADRAO.pyKokoro;
@@ -17,7 +17,8 @@ const AVISO_PS = 'Se o PowerShell disser que "a execução de scripts foi desabi
 
 // Consertos que o próprio programa sabe fazer. Comandos fixos, nunca montados com texto de fora.
 // O npm roda pelo node (npm-cli.js), então a trava de scripts do PowerShell não atrapalha.
-const PASTA_HF = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))), 'ferramentas', 'hyperframes');
+// (antes vinha de URL.pathname, que deixa %20 e %C3%81 em pastas com espaço ou acento)
+const PASTA_HF = path.join(RAIZ, 'ferramentas', 'hyperframes');
 const CONSERTOS = {
   hyperframes: { rotulo: 'instalar o HyperFrames (render local, sem telemetria) na pasta ferramentas/hyperframes', passos: [{ args: [NPM_CLI, 'install', 'hyperframes@0.9.107', '--no-fund', '--no-audit'], cwd: PASTA_HF }] },
   stickmanNpm: { rotulo: 'npm ci na pasta da skill de boneco palito', passos: [{ args: [NPM_CLI, 'ci'], cwd: path.join(PASTA_SKILLS, 'directing-stickman-videos') }] },
@@ -35,6 +36,12 @@ export async function consertar(id, log = () => {}) {
   if (!c) throw new Error('Este item não tem conserto automático.');
   if (c.fn) { await c.fn(log); log('✓ ' + c.rotulo + ': concluído.'); return { ok: true }; }
   for (const p of c.passos) {
+    // ferramentas/ não vem no Git: cria a pasta do HyperFrames com um package.json próprio (sem ele o npm subiria
+    // até o package.json da raiz do programa e instalaria lá).
+    if (p.cwd === PASTA_HF && !(await existe(path.join(PASTA_HF, 'package.json')))) {
+      await fs.mkdir(PASTA_HF, { recursive: true });
+      await fs.writeFile(path.join(PASTA_HF, 'package.json'), JSON.stringify({ name: 'shortsstudio-hyperframes', private: true }, null, 2) + '\n');
+    }
     if (p.cwd && !(await existe(p.cwd))) throw new Error('Pasta não encontrada: ' + p.cwd);
     log('> ' + p.args.map((a) => path.basename(a)).join(' ') + (p.cwd ? '   (em ' + p.cwd + ')' : ''));
     const r = await new Promise((resolve, reject) => {
@@ -83,10 +90,13 @@ const REQUISITOS = {
     nome: 'Playwright (navegador sem janela)',
     porque: 'A skill desenha as cenas numa página e tira os quadros com um navegador invisível.',
     passos: ['Abra um terminal (PowerShell).', 'Rode: npm.cmd install -g playwright', 'Depois rode: npx.cmd playwright install chromium', AVISO_PS, 'Clique em Verificar.'],
+    // O pacote sozinho não basta: sem o Chromium baixado o agente passava o trabalho tentando instalar o navegador.
     conferir: async () => {
-      const locais = [path.join(PASTA_NODE, 'node_modules', 'playwright'), path.join(process.env.APPDATA || '', 'npm', 'node_modules', 'playwright')];
-      for (const l of locais) if (await existe(path.join(l, 'package.json'))) return { ok: true, detalhe: 'Instalado em ' + l };
-      return { ok: false, detalhe: 'Não achei o Playwright instalado de forma global.' };
+      const { acharPlaywright } = await import('./estilos.mjs');
+      const pw = acharPlaywright();
+      if (!pw.pacote) return { ok: false, detalhe: 'Não achei o Playwright instalado de forma global.' };
+      if (!pw.navegador) return { ok: false, detalhe: `O Playwright está em ${pw.pacote}, mas o Chromium dele não foi baixado (falta: npx.cmd playwright install chromium).` };
+      return { ok: true, detalhe: `Instalado em ${pw.pacote}; Chromium em ${pw.navegador}` };
     },
   },
   python: {
@@ -104,7 +114,7 @@ const REQUISITOS = {
   hyperframes: {
     nome: 'HyperFrames (render de HTML para vídeo)',
     porque: 'Os estilos HyperFrames escrevem a cena em HTML com animações GSAP e o HyperFrames transforma em MP4 neste computador (Apache-2.0, sem conta, telemetria desligada).',
-    passos: ['Na pasta F:\\pure\\ShortsStudio\\ferramentas\\hyperframes rode: npm.cmd install hyperframes@0.9.107', AVISO_PS, 'Clique em Verificar.'],
+    passos: ['Clique em "Fazer isso por mim" (ou, na pasta ' + PASTA_HF + ', rode: npm.cmd install hyperframes@0.9.107).', AVISO_PS, 'Clique em Verificar.'],
     conferir: async () => ((await existe(path.join(PASTA_HF, 'node_modules', 'hyperframes', 'package.json'))) ? { ok: true, detalhe: path.join(PASTA_HF, 'node_modules', '.bin', 'hyperframes.cmd') } : { ok: false, detalhe: 'O HyperFrames não está instalado em ' + PASTA_HF + '.' }),
   },
   kitRicks: {

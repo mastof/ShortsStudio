@@ -246,6 +246,13 @@ export async function abrirCriar(tela, id) {
   async function fazerCenas() {
     await recarregar();
     projeto.preferencias = { ...(projeto.preferencias || {}), cena: { modo, estiloAg: estiloAg.value, estiloImg: estiloImg.value, modeloAg: modeloAg.value } }; await salvar().catch(() => {});
+    // Animação por código gasta o limite do Claude da pessoa: diz quanto (estimativa e teto) antes de começar.
+    if (modo === 'codigo') {
+      const eAg = c.estilosAgente.find((x) => x.id === estiloAg.value) || {};
+      const cons = eAg.consumo || {}, lim = eAg.limites;
+      const teto = lim ? `\nO programa encerra sozinho se passar de ${lim.minutos} min ou ≈ ${String(lim.tokensMi).replace('.', ',')} milhões de tokens (dá para mudar em Conexões → Claude Code (agente)).` : '';
+      if (!confirm(`Animação por código com o Claude Code: ${eAg.nome || estiloAg.value}\n\nEstimativa: ${cons.tempo || '?'} e ${cons.tokens || '?'} tokens, que saem do limite da sua assinatura do Claude (ou da sua chave de API).${teto}\n\nO resultado varia e pode falhar. O Motor rápido faz um vídeo animado em poucos minutos e quase sem tokens.\n\nComeçar a animação por código?`)) throw new Error('Cancelado antes de começar: nada foi gasto.');
+    }
     // Antes de gastar tempo: confere tudo o que o modo/estilo pede e guia o usuário se faltar algo.
     if (!(await garantirRequisitos({ projeto: id, modo, estilo: estiloAg.value, titulo: tituloDoModo(), extras: modo === 'codigo' ? extrasRef() : undefined }))) throw new Error('Faltam requisitos para este modo. Clique em "O que precisa?" para ver e resolver.');
     await recarregar();

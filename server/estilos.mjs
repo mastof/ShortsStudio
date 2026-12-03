@@ -1,8 +1,46 @@
 // Estilos de vídeo e tipos de conteúdo: textos que viram pedidos para os modelos.
-import { PADRAO } from './provedores/comum.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PADRAO, RAIZ } from './provedores/comum.mjs';
 
 // Python que os agentes usam nos scripts das skills (o ambiente do programa, py\.venv).
 const PY_PROGRAMA = PADRAO.pyKokoro;
+// HyperFrames instalado pelo botão "Fazer isso por mim" (requisitos.mjs), dentro da pasta do programa.
+const HF = path.join(RAIZ, 'ferramentas', 'hyperframes');
+
+/** Playwright global e o Chromium dele, onde existirem neste PC (para o pedido dizer a verdade ao agente). */
+export function acharPlaywright() {
+  const pastas = [path.join(path.dirname(process.execPath), 'node_modules', 'playwright'), path.join(process.env.APPDATA || '', 'npm', 'node_modules', 'playwright')];
+  const pacote = pastas.find((p) => fs.existsSync(path.join(p, 'package.json'))) || null;
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(process.env.LOCALAPPDATA || path.join(process.env.HOME || '', '.cache'), 'ms-playwright');
+  let navegador = null; try { navegador = fs.readdirSync(base).find((d) => /^chromium/i.test(d)) ? base : null; } catch { /* sem navegadores */ }
+  return { pacote, navegador };
+}
+
+/** Linha "Ambiente" do pedido: só o que existe neste PC (antes afirmava Python e Playwright do PC do autor). */
+function ambienteDoPc() {
+  const pw = acharPlaywright();
+  const py = fs.existsSync(PY_PROGRAMA);
+  return [
+    `Ambiente: ${process.platform === 'win32' ? 'Windows' : process.platform}, Node ${process.versions.node}, ffmpeg no PATH.`,
+    py ? `Python: ${PY_PROGRAMA} (não há "python" no PATH).` : 'NÃO há Python preparado neste PC: não use scripts em Python.',
+    process.platform === 'win32' ? 'No PowerShell use npm.cmd e npx.cmd (os .ps1 costumam estar bloqueados).' : '',
+    pw.pacote ? `Playwright global em ${pw.pacote}${pw.navegador ? ` (Chromium já baixado em ${pw.navegador})` : ' (o Chromium dele ainda NÃO foi baixado)'}. Para usar de outra pasta: num arquivo .cjs, require(${JSON.stringify(pw.pacote)}); num .mjs, import(pathToFileURL(caminho).href) (no Windows o import de "C:\\..." direto falha).` : 'Playwright global NÃO está instalado.',
+    'Não peça confirmação: decida e siga.',
+  ].filter(Boolean).join(' ');
+}
+
+// Limites de cada animação por código (o programa encerra o agente se passar). Saem da estimativa do estilo com folga:
+// tempo = 1,5× o máximo estimado; tokens = 2× o máximo estimado; turnos fixos. Conexões → Claude Code (agente) troca.
+const numeros = (s) => String(s || '').replace(/,/g, '.').match(/\d+(?:\.\d+)?/g)?.map(Number) || [];
+export function limitesDoEstilo(estilo, cfg = {}) {
+  const c = CONSUMO_ESTILO[estilo] || CONSUMO_PADRAO;
+  const min = Number(cfg.limiteMin) > 0 ? Number(cfg.limiteMin) : Math.min(150, Math.max(30, Math.round((numeros(c.tempo).at(-1) || 40) * 1.5)));
+  const tokensMi = Number(String(cfg.limiteTokensMi || '').replace(',', '.')) > 0 ? Number(String(cfg.limiteTokensMi).replace(',', '.')) : Math.max(1, Math.round((numeros(c.tokens).at(-1) || 1.5) * 2 * 10) / 10);
+  const turnos = Number(cfg.maxTurnos) > 0 ? Math.round(Number(cfg.maxTurnos)) : 250;
+  const usd = Number(String(cfg.maxUsd || '').replace(',', '.')) > 0 ? Number(String(cfg.maxUsd).replace(',', '.')) : null;
+  return { minutos: min, tokens: Math.round(tokensMi * 1e6), tokensMi, turnos, usd };
+}
 
 export const TIPOS_CONTEUDO = [
   { id: 'historia', nome: 'História "Nesse mundo"', guia: 'Abra com a regra absurda do mundo na primeira frase ("Nesse mundo, ..."). Narrador em primeira pessoa com um problema por causa da regra. Virada emocional no fim, na última ou penúltima frase.', cta: "Comenta qual regra você queria no seu mundo." },
@@ -189,25 +227,30 @@ export const ESTILOS_AGENTE = [
   {
     id: 'hfMotion', nome: "Motion graphics (HyperFrames)", grupo: 'HyperFrames (HTML para vídeo)', requisitos: ['claude', 'narracao', 'ffmpeg', 'hyperframes'],
     resumo: "Texto grande animado, formas e números que entram no ritmo da fala. Rápido e moderno.",
-    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em F:\\pure\\ShortsStudio\\ferramentas\\hyperframes (CLI: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: motion graphics tipográfico — palavras-chave grandes que entram com força (máscara, escala, deslize), formas geométricas e linhas que conduzem o olho, números que contam, fundo escuro com uma cor de destaque. Transição a cada frase, câmera (scale/translate do palco) sempre andando.",
+    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em " + HF + " (CLI: " + HF + "\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: " + HF + "\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: motion graphics tipográfico — palavras-chave grandes que entram com força (máscara, escala, deslize), formas geométricas e linhas que conduzem o olho, números que contam, fundo escuro com uma cor de destaque. Transição a cada frase, câmera (scale/translate do palco) sempre andando.",
   },
   {
     id: 'hfExplicativo', nome: "Explicativo faceless (HyperFrames)", grupo: 'HyperFrames (HTML para vídeo)', requisitos: ['claude', 'narracao', 'ffmpeg', 'hyperframes'],
     resumo: "Explicação com ícones, setas, gráficos e mapas desenhados em código, no estilo dos canais faceless.",
-    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em F:\\pure\\ShortsStudio\\ferramentas\\hyperframes (CLI: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: explicativo faceless em vetor plano — ícones simples desenhados em SVG, setas que se desenham, gráficos de barra/linha que crescem, pequenos mapas e diagramas; paleta de 4 cores, contorno fino, muito movimento de entrada e saída; um elemento novo a cada frase.",
+    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em " + HF + " (CLI: " + HF + "\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: " + HF + "\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: explicativo faceless em vetor plano — ícones simples desenhados em SVG, setas que se desenham, gráficos de barra/linha que crescem, pequenos mapas e diagramas; paleta de 4 cores, contorno fino, muito movimento de entrada e saída; um elemento novo a cada frase.",
   },
   {
     id: 'hfInterface', nome: "Interface animada (HyperFrames)", grupo: 'HyperFrames (HTML para vídeo)', requisitos: ['claude', 'narracao', 'ffmpeg', 'hyperframes'],
     resumo: "Telas de app e site desenhadas em código, com cursor, cliques e zoom: ótimo para tutorial e produto.",
-    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em F:\\pure\\ShortsStudio\\ferramentas\\hyperframes (CLI: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: F:\\pure\\ShortsStudio\\ferramentas\\hyperframes\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: motion de interface — janelas, cartões, botões e listas desenhados em HTML/CSS (UI inventada, sem marcas), cursor que se move e clica, zoom e pan suaves de câmera, destaques que pulsam; tema escuro com cor de destaque. Cada frase mostra uma ação na interface.",
+    instrucao: "O vídeo é feito com o HyperFrames (HTML + GSAP → MP4), já instalado neste PC em " + HF + " (CLI: " + HF + "\\node_modules\\.bin\\hyperframes.cmd). Antes de tudo leia a skill que vem no pacote, SEM instalar nada: " + HF + "\\node_modules\\hyperframes\\dist\\skills\\hyperframes\\SKILL.md (e as references que ela indicar, e hyperframes-cli/SKILL.md). REGRAS DO PROGRAMA, que valem acima da skill: rode todo comando do HyperFrames com as variáveis DO_NOT_TRACK=1, HYPERFRAMES_NO_TELEMETRY=1 e HYPERFRAMES_SKIP_SKILLS=1; nunca use share, publish, cloud, templates, billing, auth/login nem skills update; não ofereça o app desktop. Crie o projeto aqui mesmo com: hyperframes init hf --example blank --resolution portrait --non-interactive --skip-skills; escreva a composição em hf/index.html com uma cena por frase nos tempos de tempos.json (duração total igual à narração); sem áudio na composição; rode hyperframes check e hyperframes snapshot para olhar quadros, corrija e depois hyperframes render; copie o MP4 de hf/renders/ para saida.mp4 nesta pasta (1080x1920, 30 fps, sem áudio). Só formas, ícones e tipografia desenhados por você; nada de imagens de terceiros. Estilo: motion de interface — janelas, cartões, botões e listas desenhados em HTML/CSS (UI inventada, sem marcas), cursor que se move e clica, zoom e pan suaves de câmera, destaques que pulsam; tema escuro com cor de destaque. Cada frase mostra uma ação na interface.",
   },
 ];
 
-export function pedidoAgente({ estilo, projeto, frases, duracao, extra, instrucao }) {
+export function pedidoAgente({ estilo, projeto, frases, duracao, extra, instrucao, limites }) {
   const e = ESTILOS_AGENTE.find((x) => x.id === estilo);
   if (!e) throw new Error('Estilo desconhecido: ' + estilo);
+  const lim = limites || limitesDoEstilo(estilo);
   return [
     `Tarefa: produzir o VÍDEO MUDO das cenas de um Short, no estilo "${e.nome}".`,
+    '',
+    `LIMITES (o programa encerra esta sessão sozinho se passar): ${lim.minutos} min, ${lim.turnos} turnos e ≈ ${lim.tokensMi} milhões de tokens. Planeje para caber: primeiro uma versão simples que já gere saida.mp4, depois melhore se sobrar tempo.`,
+    '- Não instale programas no sistema (winget, choco, pip fora de um venv desta pasta, npm -g, navegadores) nem baixe ferramentas grandes. Pacotes npm locais nesta pasta são permitidos.',
+    '- Se faltar algo essencial (skill, programa ou pasta citada abaixo) ou a mesma etapa falhar 3 vezes seguidas, NÃO fique tentando contornar: escreva FALTA.md nesta pasta com o que falta (ou o erro exato) e o que o usuário precisa fazer, e encerre.',
     '',
     String(instrucao || '').trim() || e.instrucao,
     '',
@@ -224,7 +267,7 @@ export function pedidoAgente({ estilo, projeto, frases, duracao, extra, instruca
     '- Nada de marcas, logotipos ou personagens de ficção de terceiros (desenhos, games, filmes). Fotos e documentos REAIS de acervo (domínio público, CC0, CC BY/BY-SA: Wikimedia Commons, Library of Congress, acervos de museu) são permitidos e devem ser usados quando o estilo ou a referência pedir fotos: anote fonte e licença de cada um em SOURCES.md. Sem foto de gente famosa viva com direito de imagem.',
     '- Antes de terminar, extraia 6 quadros de saida.mp4 com o ffmpeg para a pasta conferencia/ e olhe cada um; corrija o que estiver errado.',
     '- Ao final escreva relatorio.md (curto): o que foi feito, o que foi conferido e o que ficou fraco.',
-    '- Rode cada comando em primeiro plano e espere ele terminar: nada em segundo plano e nunca encerre dizendo "vou aguardar". Esta sessão acaba quando você para de responder; só pare quando saida.mp4 existir nesta pasta.',
+    '- Rode cada comando em primeiro plano e espere ele terminar: nada em segundo plano e nunca encerre dizendo "vou aguardar". Esta sessão acaba quando você para de responder; só pare quando saida.mp4 existir nesta pasta (ou depois de escrever FALTA.md, se não der).',
     '- Não junte comandos com cd (eles são bloqueados sem aprovação): use caminhos absolutos, um comando por vez.',
     '- Se a ferramenta só render em outro formato ou tamanho, converta com o ffmpeg para o tamanho pedido (escala + preenchimento) e entregue mesmo assim; explique no relatório.',
     '',
@@ -238,7 +281,7 @@ export function pedidoAgente({ estilo, projeto, frases, duracao, extra, instruca
     '- Simule o que é pano, cabelo, água e partículas; faça por poses-chave o que é personagem.',
     'Revisão obrigatória antes de entregar: tire de 8 a 12 quadros de saida.mp4, mais concentrados nos momentos-chave (pousos, entradas, cortes), olhe um por um e corrija pé deslizando, entrada simultânea, plano sem foco e movimento linear.',
     '',
-    'Ambiente: Windows, Node 24, ffmpeg no PATH. Python: ' + PY_PROGRAMA + ' (não há "python" no PATH). No PowerShell use npm.cmd e npx.cmd (os .ps1 estão bloqueados). Playwright global já instalado. Não peça confirmação: decida e siga.',
+    ambienteDoPc(),
     extra ? `\nPedido do usuário para este vídeo: ${extra}` : '',
     '',
     `Frases (${frases.length}):`,

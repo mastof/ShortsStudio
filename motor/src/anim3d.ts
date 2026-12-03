@@ -46,6 +46,9 @@ export const GESTOS: Record<string, Par> = {
 };
 const TIQUES = ["nada", "cintura", "olha", "atras", "coca", "nada", "olha", "cintura"];
 const FALAS = ["um", "abre", "aponta", "peito", "dois", "conta", "um", "abre"];
+// Índice cíclico que aceita negativo: no 1º quadro de uma cena o tempo local pode sair um tiquinho abaixo de zero
+// (arredondamento quadro↔segundo); com semente 0, (i * 5 + sem) % 8 dava -5, o gesto vinha undefined e o render caía.
+const ciclico = <T,>(l: readonly T[], n: number): T => l[((Math.floor(n) % l.length) + l.length) % l.length];
 const suave = (x: number) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const mistura = (p: Par, q: Par, k: number): Par => [0, 1].map((i) => ({ a: p[i].a + (q[i].a - p[i].a) * k, f: p[i].f + (q[i].f - p[i].f) * k, c: p[i].c + (q[i].c - p[i].c) * k })) as Par;
 
@@ -115,11 +118,11 @@ export function poseBoneco(e: EntradaPose): Pose {
   if (!bracos) {
     if (falando || (parado && fala > 0.05)) {
       const i = Math.floor((t + sem) / ciclo), k = suave(((t + sem) % ciclo) / 0.25);
-      bracos = mistura(GESTOS[FALAS[(i + sem + 7) % FALAS.length]], GESTOS[FALAS[(i + sem) % FALAS.length]], k);
+      bracos = mistura(GESTOS[ciclico(FALAS, i + sem + 7)], GESTOS[ciclico(FALAS, i + sem)], k);
     } else {
       const i = Math.floor((t + sem * 0.7) / cicloT), k = suave(((t + sem * 0.7) % cicloT) / 0.35);
-      tique = TIQUES[(i * 5 + sem) % TIQUES.length];
-      bracos = mistura(GESTOS[TIQUES[((i - 1) * 5 + sem + 64) % TIQUES.length]], GESTOS[tique], k);
+      tique = ciclico(TIQUES, i * 5 + sem);
+      bracos = mistura(GESTOS[ciclico(TIQUES, (i - 1) * 5 + sem)], GESTOS[tique], k);
     }
   }
   if (andarJeito === "sorrateiro" && anda) bracos = [B(0.3, 0.6, 1.6), B(0.3, 0.6, 1.6)];
@@ -127,7 +130,7 @@ export function poseBoneco(e: EntradaPose): Pose {
   // ---------- cabeça
   const silabaPulo = falando ? (silaba % 2 ? -0.045 : 0.015) : 0;
   const aceno = ouvindo ? Math.max(0, Math.sin(((t + sem) % 1.4) / 1.4 * Math.PI * 2)) * 0.12 : 0;
-  const gestoInclina = falando ? [0, -0.08, 0.06, 0, 0.1, -0.06, 0.04, -0.09][Math.floor((t + sem) / ciclo) % 8] : 0;
+  const gestoInclina = falando ? ciclico([0, -0.08, 0.06, 0, 0.1, -0.06, 0.04, -0.09], (t + sem) / ciclo) : 0;
   const cab = { x: silabaPulo + aceno, y: e.olharYaw ?? 0, z: Math.sin(t * 1.7 + sem) * 0.035 + gestoInclina };
   if (tique === "olha") cab.y += Math.sin(t * 2.2) * 0.45;
   if (tique === "coca") { cab.z -= 0.12; cab.x -= 0.05; }
@@ -139,7 +142,7 @@ export function poseBoneco(e: EntradaPose): Pose {
   if (N) { cab.x += N.cab.x; cab.y += N.cab.y; cab.z += N.cab.z; }
   const resp = Math.sin(t * 2.2) * 0.014;
   const pisca = ((t * 0.6 + 0.37 + sem * 0.13) % 2.9) < 0.12 || acao === "cochila" || !!N?.def.olhosFechados;
-  const reage: Expr | null = ouvindo && parado ? (["neutro", "feliz", "neutro", "pensa", "feliz", "surpreso"] as const)[Math.floor((t + sem) / 1.4) % 6] : null;
+  const reage: Expr | null = ouvindo && parado ? ciclico(["neutro", "feliz", "neutro", "pensa", "feliz", "surpreso"] as const, (t + sem) / 1.4) : null;
   const expr: Expr = reage ?? (acao === "triste" ? "triste" : acao === "surpreso" ? "surpreso" : acao === "ri" || acao === "comemora" || acao === "acena" ? "feliz" : acao === "pensa" ? "pensa" : acao === "bravo" ? "bravo" : N?.def.expr ?? "neutro");
   const enfase = falando && Math.floor((t + sem) / ciclo) % 3 === 1;
   const brow: [number, number] = expr === "triste" ? [-0.35, 0.35] : expr === "surpreso" ? [0.15, -0.15] : expr === "pensa" ? [0.3, 0.05] : expr === "bravo" ? [0.45, -0.45] : [0.05, -0.05];

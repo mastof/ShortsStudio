@@ -319,6 +319,11 @@ export const CATALOGO = [
     campos: [
       { id: 'caminho', rotulo: 'Caminho do claude.exe', segredo: false, padrao: PADRAO.claude },
       { id: 'ferramentas', rotulo: 'Ferramentas liberadas', segredo: false, padrao: 'Read,Edit,Write,Glob,Grep,Bash' },
+      // Limites de cada animação por código: vazios = o padrão do estilo (1,5× o tempo e 2× os tokens estimados, 250 turnos).
+      { id: 'limiteMin', rotulo: 'Limite de tempo por animação, em minutos (vazio = padrão do estilo)', segredo: false },
+      { id: 'limiteTokensMi', rotulo: 'Limite de tokens por animação, em milhões (vazio = padrão do estilo)', segredo: false },
+      { id: 'maxTurnos', rotulo: 'Limite de turnos do agente por animação (vazio = 250)', segredo: false },
+      { id: 'maxUsd', rotulo: 'Limite de gasto em US$ por animação (só para chave de API; vazio = sem limite)', segredo: false },
     ],
     modelos: [{ id: 'fable', nome: 'Fable 5.2 · recomendado para animar' }, { id: 'opus', nome: 'Opus 5.5' }, { id: 'sonnet', nome: 'Sonnet 5.5' }, { id: '', nome: 'Padrão da conta' }],
     ondePegarChave: 'https://claude.com/claude-code',

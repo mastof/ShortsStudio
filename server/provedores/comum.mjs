@@ -17,9 +17,17 @@ const PY_LEGADO = 'F:\\pure\\ShortsAnimados\\tts\\.venv\\Scripts\\python.exe';
 const HF_LEGADO = 'F:\\pure\\ShortsAnimados\\tts\\.hf';
 const temLegado = !process.env.SHORTS_SEM_LEGADO && existsSync(PY_LEGADO);
 
+// Claude Code deste usuário: o instalador oficial põe em ~/.local/bin; senão, o que estiver no PATH.
+function acharClaude() {
+  const exe = process.platform === 'win32' ? 'claude.exe' : 'claude';
+  const candidatos = [path.join(os.homedir(), '.local', 'bin', exe)];
+  for (const d of String(process.env.PATH || '').split(path.delimiter)) if (d) candidatos.push(path.join(d, exe));
+  return candidatos.find((c) => existsSync(c)) || candidatos[0];
+}
+
 // Caminhos padrão; cada um pode ser trocado por variável de ambiente ou pelo cfg.
 export const PADRAO = {
-  claude: process.env.SHORTS_CLAUDE || 'C:\\Users\\Mastof\\.local\\bin\\claude.exe',
+  claude: process.env.SHORTS_CLAUDE || acharClaude(),
   pyKokoro: process.env.SHORTS_PY_KOKORO || (temLegado ? PY_LEGADO : PY_STUDIO),
   hfHome: process.env.SHORTS_HF_HOME || (temLegado && existsSync(HF_LEGADO) ? HF_LEGADO : path.join(RAIZ, 'py', 'hf')),
   pyStudio: PY_STUDIO,

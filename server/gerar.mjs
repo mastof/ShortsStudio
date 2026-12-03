@@ -10,10 +10,10 @@ import * as postiz from './postiz.mjs';
 import * as cortes from './cortes.mjs';
 import * as promptsMae from './promptsMae.mjs';
 import './promptsEstilo.mjs'; // aplica os prompts de estilo editados em Configurações
-import { iniciarAgente, acompanharAgente, pararAgente, trabalhosPendentes, lerEstado } from './agenteSolto.mjs';
+import { iniciarAgente, acompanharAgente, pararAgente, trabalhosPendentes, lerEstado, limitesParaEstado } from './agenteSolto.mjs';
 import { conferirRequisitos, consertar } from './requisitos.mjs';
 import { blindarInstrucao, REGRA_HISTORIA } from './clacky.mjs';
-import { linhaChamada, CONSUMO_ESTILO, CONSUMO_PADRAO, CONSUMO_MODOS, requisitosDe, pedidoRoteiro, pedidoCenas, pedidoAgente, pedidoFolhaDePersonagem, ESTILOS_AGENTE, ESTILOS_IMAGEM, TIPOS_CONTEUDO } from './estilos.mjs';
+import { linhaChamada, CONSUMO_ESTILO, CONSUMO_PADRAO, CONSUMO_MODOS, requisitosDe, pedidoRoteiro, pedidoCenas, pedidoAgente, pedidoFolhaDePersonagem, limitesDoEstilo, ESTILOS_AGENTE, ESTILOS_IMAGEM, TIPOS_CONTEUDO } from './estilos.mjs';
 
 // ---------- provedores (carregados sob demanda para o servidor subir mesmo se faltar algo) ----------
 let _prov = null;
@@ -94,7 +94,8 @@ export async function listarConexoes() {
       valores: Object.fromEntries((item.campos || []).map((f) => [f.id, f.segredo ? (cfg[f.id] ? '••••' + String(cfg[f.id]).slice(-4) : '') : (cfg[f.id] ?? '')])),
     });
   }
-  return { itens, padroes: c.padroes || {}, tiposConteudo: TIPOS_CONTEUDO, estilosImagem: ESTILOS_IMAGEM, estilosAgente: ESTILOS_AGENTE.map(({ id, nome, resumo, grupo }) => ({ id, nome, resumo, grupo: grupo || 'Estilos da casa', consumo: CONSUMO_ESTILO[id] || CONSUMO_PADRAO })), consumoModos: CONSUMO_MODOS, estilosMotor: (await import('./motor.mjs')).ESTILOS_MOTOR };
+  let cfgAg = {}; try { cfgAg = await cfgDe('claude-agente'); } catch { /* padrão */ }
+  return { itens, padroes: c.padroes || {}, tiposConteudo: TIPOS_CONTEUDO, estilosImagem: ESTILOS_IMAGEM, estilosAgente: ESTILOS_AGENTE.map(({ id, nome, resumo, grupo }) => ({ id, nome, resumo, grupo: grupo || 'Estilos da casa', consumo: CONSUMO_ESTILO[id] || CONSUMO_PADRAO, limites: limitesDoEstilo(id, cfgAg) })), consumoModos: CONSUMO_MODOS, estilosMotor: (await import('./motor.mjs')).ESTILOS_MOTOR };
 }
 export async function salvarConexao(id, valores) {
   const P = await provedores();
@@ -547,20 +548,28 @@ function tarefaDoAgente({ id, pasta, estilo, idTarefa, retomando }) {
     let temVideo = await temVideoBom(mp4, log);
     // 1º: o vídeo pode ter ficado em outra subpasta (ex.: output/) ou em outro tamanho: aproveita e ajusta.
     if (!temVideo && !r.cancelado) temVideo = await aproveitarVideoPerdido(id, pasta, mp4, log);
-    // 2º: o agente parou "contente" mas sem o arquivo: pede uma vez para terminar a entrega.
-    if (!temVideo && r.ok && !(await lerEstado(pasta))?.cobrado) {
+    // O agente desistiu de propósito (faltou algo que ele não pode resolver): mostra o motivo dele, sem insistir.
+    const falta = async () => { try { return (await fsp.readFile(path.join(pasta, 'FALTA.md'), 'utf8')).trim(); } catch { return ''; } };
+    let motivoFalta = temVideo ? '' : await falta();
+    // 2º: o agente parou "contente" mas sem o arquivo: pede uma vez para terminar a entrega (no mesmo prazo e orçamento).
+    if (!temVideo && r.ok && !motivoFalta && !(await lerEstado(pasta))?.cobrado) {
       log('O agente parou sem entregar saida.mp4. Pedindo para ele terminar a entrega…');
       const est = await lerEstado(pasta);
       await iniciarAgente({ pasta, cfg: await cfgAgente(est?.estilo || estilo), continuar: true, extra: { tarefa: idTarefa, cobrado: true },
-        prompt: 'Você encerrou sem criar saida.mp4 nesta pasta. Termine a entrega agora: rode o render em primeiro plano e espere acabar, converta para o tamanho pedido no PEDIDO.md com o ffmpeg se precisar, confira 6 quadros e escreva relatorio.md. Só pare quando saida.mp4 existir.' });
+        prompt: 'Você encerrou sem criar saida.mp4 nesta pasta. Termine a entrega agora: rode o render em primeiro plano e espere acabar, converta para o tamanho pedido no PEDIDO.md com o ffmpeg se precisar, confira 6 quadros e escreva relatorio.md. Só pare quando saida.mp4 existir (ou escreva FALTA.md se não for possível).' });
       const r2 = await acompanharAgente(pasta, log, sinal);
       if (r2.cancelado) throw new Error('Cancelada');
       temVideo = (await temVideoBom(mp4, log)) || (await aproveitarVideoPerdido(id, pasta, mp4, log));
-      if (!temVideo) r.erro = r2.erro;
+      if (!temVideo) { r.erro = r2.erro; r.limite = r2.limite; motivoFalta = await falta(); }
     }
     if (!temVideo) {
-      await fsp.writeFile(path.join(pasta, 'estado.json'), JSON.stringify({ ...(await lerEstado(pasta)), estado: 'sem-video', fim: Date.now() }, null, 1)).catch(() => {});
-      throw new Error((r.erro || 'O agente terminou sem entregar o vídeo (saida.mp4).') + ' Você pode pedir para ele tentar de novo ou enviar um vídeo pronto pelo botão "Enviar o vídeo" na etapa Cenas.' + ` Pasta do trabalho: ${pasta}`);
+      const est = await lerEstado(pasta);
+      if (!r.limite) await fsp.writeFile(path.join(pasta, 'estado.json'), JSON.stringify({ ...est, estado: 'sem-video', fim: Date.now() }, null, 1)).catch(() => {});
+      // Onde parou: as últimas linhas do agente e o arquivo com tudo (agente.log), para o usuário ou um suporte verem.
+      const ultimas = tarefa.log.filter((l) => l && !/^\[início\]/.test(l)).slice(-4).map((l) => l.slice(0, 160)).join(' / ');
+      const gasto = est?.uso?.total ? ` Gasto: ≈ ${(est.uso.total / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi de tokens.` : '';
+      const causa = motivoFalta ? `O agente avisou que não consegue terminar: ${motivoFalta.replace(/\s+/g, ' ').slice(0, 500)}` : (r.erro || 'O agente terminou sem entregar o vídeo (saida.mp4).');
+      throw new Error(causa + gasto + (ultimas && !motivoFalta ? ` Últimos passos: ${ultimas}.` : '') + ' Você pode tentar de novo (talvez com um estilo mais leve), ou enviar um vídeo pronto pelo botão "Enviar o vídeo" na etapa Cenas.' + ` Registro completo: ${path.join(pasta, 'agente.log')}`);
     }
     const destino = await projetos.novoArquivoMidia(id, `cenas-${estilo}`, 'mp4');
     await fsp.copyFile(mp4, destino);
@@ -583,7 +592,8 @@ export async function corrigirAgente({ id, pasta, prompt, extra }) {
   }
   let pedidoAnt = ''; try { pedidoAnt = await fsp.readFile(path.join(pasta, 'PEDIDO.md'), 'utf8'); } catch { /* sem pedido */ }
   const idTarefa = novoId(10);
-  await iniciarAgente({ pasta, cfg: comWeb(await cfgAgente(est?.estilo || 'codigo'), pedidoAnt), continuar: true, prompt, extra: { ...extra, tarefa: idTarefa, cobrado: false } });
+  const cfgC = comWeb(await cfgAgente(est?.estilo || 'codigo'), pedidoAnt);
+  await iniciarAgente({ pasta, cfg: cfgC, continuar: true, prompt, extra: { ...extra, tarefa: idTarefa, cobrado: false }, limites: limitesParaEstado(limitesDoEstilo(est?.estilo, cfgC), est?.uso) });
   return tarefaDoAgente({ id, pasta, estilo: est?.estilo || 'codigo', idTarefa });
 }
 
@@ -598,14 +608,26 @@ function comWeb(cfg, pedido) {
  * Monta o PEDIDO.md. Com referência de curta, a história é SEMPRE a do usuário: regra no topo e no fim,
  * história da referência tirada do bloco citado e os pacotes que ela pede numa linha.
  */
-export async function montarPedidoAgente({ estilo, projeto: p, frases, duracao, extra, instrucao, refId }) {
+export async function montarPedidoAgente({ estilo, projeto: p, frases, duracao, extra, instrucao, refId, limites }) {
   const blind = instrucao ? await blindarInstrucao(instrucao, refId || p.preferencias?.refClacky?.refId) : { instrucao, comRef: false };
-  let prompt = pedidoAgente({ estilo, projeto: p, frases, duracao, extra, instrucao: blind.instrucao });
+  let prompt = pedidoAgente({ estilo, projeto: p, frases, duracao, extra, instrucao: blind.instrucao, limites });
   if (blind.comRef) prompt += '\n\nLEMBRETE FINAL: ' + REGRA_HISTORIA + ' As frases acima (roteiro.txt) são a história deste vídeo.';
   return prompt;
 }
 
-export async function gerarAgente({ projeto: id, estilo, extra, retomar, modelo, esforco, instrucao, refId }) {
+/**
+ * Antes de lançar o agente (e gastar tokens): confere no servidor o que o estilo pede (skill, Playwright com o Chromium,
+ * HyperFrames, Python…). Sem isso o agente tentava instalar ou contornar o que faltava e girava por uma hora.
+ * O login do Claude é conferido pela tela (o teste chama o modelo); aqui só o programa claude.exe (em iniciarAgente).
+ */
+async function conferirAntesDoAgente(estilo, projeto) {
+  const ids = requisitosDe({ modo: 'codigo', estilo }).filter((x) => x !== 'claude');
+  const itens = await conferirRequisitos(ids, { P: await provedores(), cfgDe, projeto, conexoes: { itens: [] } });
+  const faltam = itens.filter((x) => !x.ok && !x.opcional);
+  if (faltam.length) throw new Error('Falta preparar antes de animar (nada foi gasto): ' + faltam.map((x) => `${x.nome} (${x.detalhe})`).join('; ') + '. Clique em "O que precisa?" na etapa Cenas para resolver, ou use o Motor rápido.');
+}
+
+export async function gerarAgente({ projeto: id, estilo, extra, retomar, modelo, esforco, instrucao, refId, auto }) {
   const p = await projetos.ler(id);
   const base = path.join(projetos.pastaDo(id), 'agente');
   if (retomar) {
@@ -616,11 +638,14 @@ export async function gerarAgente({ projeto: id, estilo, extra, retomar, modelo,
     if (!est) throw new Error('Não achei esse trabalho para retomar.');
     const idTarefa = novoId(10);
     let pedidoAnt = ''; try { pedidoAnt = await fsp.readFile(path.join(pasta, 'PEDIDO.md'), 'utf8'); } catch { /* sem pedido */ }
-    await iniciarAgente({ pasta, cfg: comWeb(await cfgAgente(est.estilo || estilo, { modelo, esforco }), pedidoAnt), continuar: true, extra: { tarefa: idTarefa },
+    const cfgR = comWeb(await cfgAgente(est.estilo || estilo, { modelo, esforco }), pedidoAnt);
+    await iniciarAgente({ pasta, cfg: cfgR, continuar: true, extra: { tarefa: idTarefa }, limites: auto && est.limites ? { ...est.limites, ate: Date.now() + Math.max(10 * 60_000, (est.limites.ate || 0) - (est.fim || Date.now())) } : limitesParaEstado(limitesDoEstilo(est.estilo || estilo, cfgR), est.uso),
       prompt: 'O trabalho foi interrompido no meio (o programa fechou). Releia PEDIDO.md, veja o que já existe nesta pasta e continue de onde parou até entregar saida.mp4 e relatorio.md. Não recomece do zero o que já está pronto.' });
     return tarefaDoAgente({ id, pasta, estilo: est.estilo || estilo || 'codigo', idTarefa });
   }
   if (!p.narracao?.frases?.length) throw new Error('Gere a narração antes: as cenas seguem o tempo da voz.');
+  if (!ESTILOS_AGENTE.some((e) => e.id === estilo)) throw new Error('Estilo desconhecido: ' + estilo);
+  await conferirAntesDoAgente(estilo, p);
   const pasta = path.join(base, `${estilo}-${novoId(4)}`);
   await fsp.mkdir(pasta, { recursive: true });
   const nar = p.midia.find((m) => m.id === p.narracao.midia);
@@ -647,11 +672,12 @@ export async function gerarAgente({ projeto: id, estilo, extra, retomar, modelo,
     }
     if (!esforco) esforco = 'high'; // referência pede capricho: esforço alto (o modelo continua o escolhido)
   }
-  const prompt = await montarPedidoAgente({ estilo, projeto: p, frases: p.narracao.frases, duracao, extra, instrucao, refId });
+  const limites = limitesDoEstilo(estilo, await cfgAgente(estilo, { modelo, esforco }));
+  const prompt = await montarPedidoAgente({ estilo, projeto: p, frases: p.narracao.frases, duracao, extra, instrucao, refId, limites });
   await fsp.writeFile(path.join(pasta, 'PEDIDO.md'), prompt);
   const idTarefa = novoId(10);
   const cfgA = comWeb(await cfgAgente(estilo, { modelo, esforco }), prompt);
-  await iniciarAgente({ pasta, prompt, cfg: cfgA, extra: { tarefa: idTarefa, projeto: id, estilo, modelo: cfgA.modelo, esforco: cfgA.esforco } });
+  await iniciarAgente({ pasta, prompt, cfg: cfgA, extra: { tarefa: idTarefa, projeto: id, estilo, modelo: cfgA.modelo, esforco: cfgA.esforco }, limites: limitesParaEstado(limites) });
   const t = tarefaDoAgente({ id, pasta, estilo, idTarefa });
   return t;
 }
@@ -664,7 +690,7 @@ async function retomarSemLimite() {
     if (t.estado !== 'sem-limite' || t.autoRetomar === false || !(t.retomarEm <= Date.now())) continue;
     try {
       await fsp.writeFile(path.join(t.pasta, 'estado.json'), JSON.stringify({ ...t, vivo: undefined, pasta: undefined, estado: 'parou', autoRetomar: false }, null, 1));
-      await gerarAgente({ projeto: t.projeto, estilo: t.estilo, retomar: path.basename(t.pasta) });
+      await gerarAgente({ projeto: t.projeto, estilo: t.estilo, retomar: path.basename(t.pasta), auto: true });
       console.log(`Limite voltou: continuei a animação ${t.estilo} do projeto ${t.projeto}.`);
     } catch (e) { console.error('Não consegui continuar a animação sozinho:', e.message); }
   }
